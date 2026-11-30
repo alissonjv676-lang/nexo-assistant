@@ -11,15 +11,48 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm install
-      - run: npm test
-      - run: npm run build
-      - uses: actions/upload-artifact@v4
+      - name: Check committed lockfile
+        id: lock
+        shell: pwsh
+        run: |
+          if (Test-Path -LiteralPath 'package-lock.json') {
+            'present=true' >> $env:GITHUB_OUTPUT
+          } else {
+            'present=false' >> $env:GITHUB_OUTPUT
+          }
+      - name: Generate first lockfile (no install scripts)
+        if: steps.lock.outputs.present == 'false'
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Downloadable lockfile - commit it before building
+        if: steps.lock.outputs.present == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXO-Lockfile
+          path: package-lock.json
+          if-no-files-found: error
+      - name: Validate lockfile version
+        if: steps.lock.outputs.present == 'true'
+        run: node -e "if (require('./package-lock.json').version !== require('./package.json').version) process.exit(1)"
+      - name: Install locked dependencies
+        if: steps.lock.outputs.present == 'true'
+        run: npm ci
+      - name: Test
+        if: steps.lock.outputs.present == 'true'
+        run: npm test
+      - name: Build installer
+        if: steps.lock.outputs.present == 'true'
+        run: npm run build
+      - name: Upload installer
+        if: steps.lock.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
         with:
           name: NEXO-Windows-x64
           path: dist/*.exe
