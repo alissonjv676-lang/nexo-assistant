@@ -1,3 +1,23 @@
+# NEXO Daily Flow + Corner Presence (v0.2.1)
+
+Pacote cumulativo: inclui a presença nos cantos, os comandos naturais do Spotify e a nova rotina cinematográfica. Sem novas dependências npm. Mantenha o package-lock.json e o workflow atuais. O rodapé identifica Daily Flow.
+
+## Como utilizar
+
+Digite `Minha rotina`, `Bom dia, NEXO`, `Resumo do dia` ou `NEXO Daily` no chat; ou clique em Rotina diária no painel ou na bandeja do Windows. A rotina se abre no topo e muda as dimensões da própria janela em cada cena: relógio e saudação, localização/clima, tarefas, notícias individuais, resumo e Spotify. O clima apresenta cada horário disponível com destaque e fundo animado, de acordo com o código meteorológico. O mapa simplificado é local; usa limites generalizados Natural Earth (https://www.naturalearthdata.com/, dados de domínio público) e coordenadas da cidade selecionada, não GPS. Não serve para navegação.
+
+Avance, volte ou pause pelos controles inferiores. Ao selecionar uma previsão ou uma manchete diretamente, a progressão automática é pausada. Em modo automático, as previsões são destacadas em sequência. O player final permanece aberto até concluir ou recolher. O botão Voz permite narração opcional, desativada inicialmente, pelo Windows PowerShell/System.Speech com uma voz em português instalada (preferência pt-BR). Se não estiver disponível, a rotina segue visualmente. Não há reconhecimento de voz, J.A.R.V.I.S. pago, nem envio da narração para serviços externos. A fala é cancelada ao pausar, trocar de cena ou fechar a rotina. Os dados de tarefas e da música são locais; nenhuma reprodução começa automaticamente.
+
+O clima utiliza Open-Meteo (https://open-meteo.com/, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; franquia gratuita de uso não comercial) e a cidade inicial Criciúma, Santa Catarina, editável. As notícias são manchetes reais do RSS da Agência Brasil (https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml), com descrição curta quando publicada no feed. Clima e notícias necessitam de internet; têm cache em memória de 10 minutos e mensagens explícitas de indisponibilidade. Nenhum token Gemini/Groq é utilizado. Não utiliza GPS, captura de tela, nem registra o conteúdo digitado. O tamanho da janela é limitado a seis cenas predefinidas; o ajuste respeita a preferência do sistema de movimento reduzido quando disponível. Mantém o recolhimento ao perder foco e a presença nos cantos.
+
+## Validação
+
+- 108 testes automatizados aprovados, 1 ignorado por exigir Windows, 0 falhas. Incluem funções de layout, posição do mapa, narração simulada, cancelamento, validação de texto, clima/RSS e regressões anteriores.
+- Prévia gráfica renderizada em Chromium com a mesma interface e JavaScript, com ponte IPC simulada e arquivos incorporados pelo harness devido ao bloqueio de navegação local do ambiente. O harness não reproduz a CSP do aplicativo instalado; a CSP original permanece intacta no HTML entregue. Testados: navegação pelas seis etapas, seleção de manchetes e horas, avanço automático 14h/15h/16h, pausa, fechamento e requisição de narração simulada. Sem erros de JavaScript observados.
+- Pendentes: build do instalador, animação de setBounds em Electron/Windows, voz real instalada, fontes reais de clima e notícias e sessão real do Spotify nesta versão. Não há prova de funcionamento do áudio local até testar no PC.
+
+---
+
 # NEXO v0.2.1 — Assistente pessoal para Windows
 
 Aplicativo Windows x64 com Electron, interface preta e roxa, robô animado e painel expansível. Android é uma etapa futura.
@@ -51,3 +71,11 @@ Gemini e Groq são opcionais. Os comandos locais não enviam dados para APIs. Ve
 ## Próximas etapas
 
 Ferramentas tipadas com validação no main, lembretes persistentes, fallback opcional entre provedores, atualizações por Releases, presença inteligente, reconhecimento/síntese de voz, volume e recursos avançados de mídia, NEXO Food e Android.
+
+## Corner Presence (v0.2.1)
+
+- **Inteligente** (padrão): a barra do topo se recolhe para um rosto de 86 × 60 no canto inferior, acima da barra de tarefas, durante atividade contínua (aprox. 1,2 s) ou ao se aproximar da região das abas. Se o cursor se aproxima do rosto, ele troca entre canto inferior direito e esquerdo, com intervalo mínimo de 600 ms. O rosto não captura cliques. Volta ao topo após cerca de 3 s de inatividade e 650 ms de área livre.
+- **Discreto**: barra no topo até o cursor se aproximar; então vai para o canto livre e retorna após a área ficar livre. **Sempre visível** mantém a barra compacta. Todos recolhem o painel quando perde foco.
+- Para abrir durante o modo de canto, use **Ctrl + Alt + N** (ou Ctrl + Alt + Shift + N se o primeiro estiver ocupado) ou o ícone roxo da bandeja. A opção Ocultar até chamar continua disponível. Se não houver atalho nem bandeja, o modo Sempre visível é forçado para preservar o acesso.
+- Usa coordenadas de cursor e tempo de inatividade do Windows, sem capturar teclas, imagens ou títulos de janelas. Não detecta especificamente jogos ou vídeo em tela cheia. Timers seguem ativos enquanto o processo estiver aberto; sair do aplicativo encerra timers em memória.
+- Mantém as expressões, olhos, brincadeiras espontâneas, comandos locais e ajustes de linguagem do Spotify da atualização anterior. Sem dependências novas; lockfile e workflow permanecem iguais. Testes unitários simulam geometria, política, foco, troca de canto, recuperação e passagem de cliques. A validação nativa no Windows continua necessária.

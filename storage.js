@@ -3,6 +3,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { MODELS, validModel } = require('./ai');
+const { validMode } = require('./presence');
 const isRecord = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const invalid = () => { throw new Error('Formato de dados inválido.'); };
 const defaults = () => ({ schemaVersion: 1, provider: 'local', models: { ...MODELS }, keys: {} });
@@ -26,10 +27,11 @@ function normalizeSettings(value) {
 }
 const validators = {
   'ai-settings': normalizeSettings,
+  presence: v => isRecord(v) && validMode(v.mode) ? {mode:v.mode} : invalid(),
   notes: v => Array.isArray(v) && v.every(n => isRecord(n) && typeof n.text === 'string' && typeof n.date === 'string') ? v : invalid(),
   tasks: v => Array.isArray(v) && v.every(t => isRecord(t) && typeof t.id === 'string' && typeof t.text === 'string' && typeof t.done === 'boolean') ? v : invalid()
 };
-const initial = n => n === 'ai-settings' ? defaults() : [];
+const initial = n => n === 'ai-settings' ? defaults() : n === 'presence' ? {mode:'smart'} : [];
 function forBackup(n, v) {
   // Backups of settings deliberately omit credentials, including encrypted ones.
   return n === 'ai-settings' ? { ...v, provider: 'local', keys: {} } : v;

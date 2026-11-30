@@ -27,7 +27,14 @@
       "ai.js",
       "storage.js",
       "robot.js",
-      "media.js"
+      "media.js",
+      "presence.js",
+      "desktop-presence.js",
+      "daily.js",
+      "daily-ui.js",
+      "daily-layout.js",
+      "daily-voice.js",
+      "daily-map.js"
     ],
     "win": {
       "target": "nsis"

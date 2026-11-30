@@ -16,3 +16,14 @@ test('media commands use local parser',()=>{for(const [s,action] of [['Pausa a m
 test('search preserves accents and only opens search',()=>{assert.deepEqual(parseCommand('Toca João Gomes'),{type:'media',action:'search',query:'João Gomes'});assert.deepEqual(parseCommand('Pesquisa Djavan no Spotify'),{type:'media',action:'search',query:'Djavan'});});
 test('non-music search remains unknown',()=>assert.equal(parseCommand('procura o arquivo relatório').type,'unknown'));
 test('too-long music search rejected',()=>assert.equal(parseCommand('toca '+ 'a'.repeat(121)).type,'error'));
+
+test('informal current track questions route to Spotify locally',()=>{
+  for(const text of ['qual a musica q ta tocando agora?','Qual o nome da música que está tocando?','que música tá tocando?','me fala qual música tá tocando agora','Nexo, o que tá tocando agora?','Ei, Nexo, me diz qual a música que tá tocando no Spotify','quem está cantando?'])assert.deepEqual(parseCommand(text),{type:'media',action:'status'},text);
+});
+test('informal media controls route locally before AI',()=>{
+  for(const [text,action] of [['pode pausar essa música?','pause'],['pausa ela por favor','pause'],['NEXO, despausa aí','play'],['dá play no Spotify','play'],['continua a música','play'],['pula pra próxima','next'],['pode trocar de música?','next'],['volta uma música','previous'],['volte pra anterior','previous']])assert.deepEqual(parseCommand(text),{type:'media',action},text);
+});
+test('does not treat music advice or negations as actions',()=>{
+  for(const text of ['não pausa a música','como pausar a música?','explique o Spotify','qual música devo ouvir?','como tocar guitarra?','para o computador'])assert.equal(parseCommand(text).type,'unknown',text);
+});
+test('conversational search keeps original artist spelling',()=>assert.deepEqual(parseCommand('Nexo, pode tocar João Gomes no Spotify?'),{type:'media',action:'search',query:'João Gomes'}));
