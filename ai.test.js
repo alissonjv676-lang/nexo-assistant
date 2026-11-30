@@ -1,0 +1,11 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {ask,MODELS,validModel,cleanHistory}=require('./ai');
+const base={provider:'groq',model:MODELS.groq,key:'fake-test-key',text:'Olá',history:[]};
+const response=data=>({ok:true,json:async()=>data});
+test('groq text',async()=>{const r=await ask(base,async(url,opts)=>{assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');assert.equal(opts.headers.Authorization,'Bearer fake-test-key');assert.equal(JSON.parse(opts.body).messages.at(-1).content,'Olá');return response({choices:[{message:{content:'Olá!'}}]});});assert.deepEqual(r,{text:'Olá!'});});
+test('gemini text',async()=>{const r=await ask({...base,provider:'gemini',model:MODELS.gemini},async(url,opts)=>{assert.ok(url.includes(':generateContent'));assert.equal(opts.headers['x-goog-api-key'],'fake-test-key');assert.ok(!url.includes('fake-test-key'));return response({candidates:[{content:{parts:[{thought:true,text:'hidden'},{text:'Olá!'}]}}]});});assert.deepEqual(r,{text:'Olá!'});});
+test('groq proposes only',async()=>assert.deepEqual(await ask(base,async()=>response({choices:[{message:{tool_calls:[{function:{name:'propor_comando',arguments:'{"comando":"timer 5 minutos"}'}}]}}]})),{command:'timer 5 minutos'}));
+test('gemini proposes only',async()=>assert.deepEqual(await ask({...base,provider:'gemini',model:MODELS.gemini},async()=>response({candidates:[{content:{parts:[{functionCall:{name:'propor_comando',args:{comando:'tarefa teste'}}}]}}]})),{command:'tarefa teste'}));
+test('unknown tool refused',async()=>await assert.rejects(ask(base,async()=>response({choices:[{message:{tool_calls:[{function:{name:'shell',arguments:'{}'}}]}}]})),/inválido/));
+test('rate limit sanitized',async()=>await assert.rejects(ask(base,async()=>({ok:false,status:429})),/Limite/));
+test('invalid model refused',()=>{assert.equal(validModel('../other'),false);assert.equal(validModel('openai/gpt-oss-20b'),true);});
+test('history bounded',()=>assert.equal(cleanHistory(Array.from({length:20},()=>({role:'user',content:'x'}))).length,8));

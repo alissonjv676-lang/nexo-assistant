@@ -1,14 +1,26 @@
-const {app,BrowserWindow,ipcMain,screen,Notification}=require('electron');
-const path=require('node:path');
-const fs=require('node:fs/promises');
-let win;
+const {app,BrowserWindow,ipcMain,screen,Notification,safeStorage,shell,session}=require('electron');
+const path=require('node:path');const fs=require('node:fs/promises');const os=require('node:os');const {MODELS,validModel,ask}=require('./ai');
+let win;let storeQueue=Promise.resolve();let aiBusy=false;
+const sites=Object.freeze({'google ads':'https://ads.google.com/','google analytics':'https://analytics.google.com/','youtube':'https://www.youtube.com/','chatgpt':'https://chatgpt.com/','claude':'https://claude.ai/','spotify':'https://open.spotify.com/','google':'https://www.google.com/','github':'https://github.com/'});
 function resize(expanded){const {x,y,width,height}=screen.getDisplayMatching(win.getBounds()).workArea;const w=Math.min(width-12,expanded?850:282);const h=Math.min(height-8,expanded?548:68);win.setBounds({x:Math.round(x+(width-w)/2),y,width:w,height:h});}
-function create(){win=new BrowserWindow({width:282,height:76,frame:false,transparent:true,resizable:false,alwaysOnTop:true,backgroundColor:'#00000000',webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());resize(false);win.loadFile('index.html');}
+function create(){session.defaultSession.setPermissionRequestHandler((_wc,_permission,cb)=>cb(false));session.defaultSession.setPermissionCheckHandler(()=>false);win=new BrowserWindow({width:282,height:76,frame:false,transparent:true,resizable:false,alwaysOnTop:true,backgroundColor:'#00000000',webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());resize(false);win.loadFile('index.html');}
 function trusted(e){if(!win||e.sender!==win.webContents||e.senderFrame!==win.webContents.mainFrame)throw Error('Origem invalida');}
-const notesPath=()=>path.join(app.getPath('userData'),'notes.json');
-ipcMain.handle('window:expand',(e,value)=>{trusted(e);resize(value===true);});
-ipcMain.handle('window:quit',e=>{trusted(e);app.quit();});
-ipcMain.handle('notes:read',async e=>{trusted(e);try{return JSON.parse(await fs.readFile(notesPath(),'utf8'));}catch(err){if(err.code==='ENOENT')return [];throw err;}});
-ipcMain.handle('notes:add',async(e,note)=>{trusted(e);if(typeof note!=='string'||!note.trim()||note.length>2000)throw Error('Nota invalida');let notes=[];try{notes=JSON.parse(await fs.readFile(notesPath(),'utf8'));}catch(err){if(err.code!=='ENOENT')throw err;}notes.push({text:note.trim(),date:new Date().toISOString()});await fs.writeFile(notesPath(),JSON.stringify(notes,null,2));return notes.length;});
-ipcMain.handle('timer:notify',(e,label)=>{trusted(e);if(Notification.isSupported())new Notification({title:'NEXO · Timer concluido',body:String(label).slice(0,100)}).show();});
+function handle(name,fn){ipcMain.handle(name,(e,...args)=>{trusted(e);return fn(...args);});}
+const file=n=>path.join(app.getPath('userData'),n+'.json');
+async function read(n,def){try{return JSON.parse(await fs.readFile(file(n),'utf8'));}catch(e){if(e.code==='ENOENT')return def;throw e;}}
+async function write(n,data){const tmp=file(n)+'.tmp';await fs.writeFile(tmp,JSON.stringify(data,null,2),{mode:0o600});await fs.rename(tmp,file(n));}
+function serial(fn){const result=storeQueue.then(fn);storeQueue=result.catch(()=>{});return result;}
+function checkText(s,max=2000){if(typeof s!=='string'||!s.trim()||s.length>max)throw Error('Texto inválido.');return s.trim();}
+const defaults=()=>({provider:'local',models:{...MODELS},keys:{}});
+async function settings(){const s=await read('ai-settings',defaults());return s;}
+function publicSettings(s){return {provider:s.provider,models:s.models,configured:{gemini:!!s.keys.gemini,groq:!!s.keys.groq},secure:safeStorage.isEncryptionAvailable()};}
+handle('window:expand',v=>resize(v===true));handle('window:quit',()=>app.quit());
+handle('notes:read',()=>read('notes',[]));handle('notes:add',s=>serial(async()=>{const notes=await read('notes',[]);notes.push({text:checkText(s),date:new Date().toISOString()});await write('notes',notes);return notes.length;}));
+handle('tasks:read',()=>read('tasks',[]));handle('tasks:add',s=>serial(async()=>{const tasks=await read('tasks',[]);const item={id:require('node:crypto').randomUUID(),text:checkText(s,500),done:false};tasks.push(item);await write('tasks',tasks);return item;}));handle('tasks:toggle',(id,done)=>serial(async()=>{const tasks=await read('tasks',[]);const item=tasks.find(t=>t.id===id);if(!item||typeof done!=='boolean')throw Error('Tarefa inválida.');item.done=done;await write('tasks',tasks);}));
+handle('timer:notify',label=>{if(Notification.isSupported())new Notification({title:'NEXO · Alerta',body:checkText(label).slice(0,100)}).show();});
+handle('pc:info',async()=>{const sample=()=>os.cpus().reduce((a,c)=>({idle:a.idle+c.times.idle,total:a.total+Object.values(c.times).reduce((x,y)=>x+y,0)}),{idle:0,total:0});const a=sample();await new Promise(r=>setTimeout(r,350));const b=sample();const total=os.totalmem();return {cpu:Math.round(100*(1-(b.idle-a.idle)/Math.max(1,b.total-a.total))),ram:Math.round(100*(1-os.freemem()/total)),totalGB:(total/1073741824).toFixed(1),platform:os.platform()};});
+handle('site:open',async name=>{if(typeof name!=='string'||!Object.hasOwn(sites,name))throw Error('Site não autorizado.');await shell.openExternal(sites[name]);});
+handle('ai:settings',async()=>publicSettings(await settings()));
+handle('ai:save',data=>serial(async()=>{if(!data||!['local','gemini','groq'].includes(data.provider))throw Error('Provedor inválido.');const s=await settings();for(const p of Object.keys(MODELS)){if(!validModel(data.models?.[p])||(p==='gemini'&&data.models[p].includes('/')))throw Error('Nome de modelo inválido.');s.models[p]=data.models[p];if(data.remove?.[p]===true)delete s.keys[p];const key=data.keys?.[p];if(key){if(typeof key!=='string'||key.length>512||/\s/.test(key))throw Error('Chave inválida.');if(!safeStorage.isEncryptionAvailable())throw Error('Proteção de chaves indisponível neste computador.');s.keys[p]=safeStorage.encryptString(key).toString('base64');}}s.provider=data.provider;if(s.provider!=='local'&&!s.keys[s.provider])throw Error('Cadastre uma chave para o provedor escolhido.');await write('ai-settings',s);return publicSettings(s);}));
+handle('ai:ask',async(text,history)=>{if(aiBusy)throw Error('Já estou processando uma mensagem.');aiBusy=true;try{const s=await settings();const p=s.provider;if(p==='local'||!Object.hasOwn(MODELS,p)||!s.keys[p])throw Error('Escolha Gemini ou Groq nas configurações.');if(!safeStorage.isEncryptionAvailable())throw Error('Proteção de chaves indisponível.');let key;try{key=safeStorage.decryptString(Buffer.from(s.keys[p],'base64'));}catch{throw Error('Não consegui recuperar a chave. Cadastre novamente.');}return await ask({provider:p,key,model:s.models[p],text:checkText(text),history});}finally{aiBusy=false;}});
 if(!app.requestSingleInstanceLock()){app.quit();}else{app.on('second-instance',()=>{if(win){win.show();win.focus();}});app.whenReady().then(create);app.on('window-all-closed',()=>app.quit());}
