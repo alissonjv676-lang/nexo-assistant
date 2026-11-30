@@ -79,3 +79,16 @@ header button .identity b{font-size:13px}.identity small{font-size:11px}
 #shell:not(.expanded){background:#08070a}#shell.expanded header{border-bottom:0}
 @media(max-width:540px){.expression-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.robot *, .robot .robot-head{animation:none!important;transition:none!important}}
+
+/* Native Spotify: matte purple/black, no remote assets and no decorative neon. */
+#view-music{height:auto;min-height:100%;gap:12px}
+.music-card{background:#17141d;border:1px solid #3c3149;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.music-top,.music-state{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.music-service{display:flex;align-items:center;gap:8px;font-weight:650;color:#d7bfff}
+.music-small,.music-open{background:#25202e;border:1px solid #443651;border-radius:10px;padding:7px 12px;color:#e1d2f5;font-size:12px}
+.music-track{display:flex;align-items:center;gap:16px;min-width:0}
+.music-art{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;border-radius:16px;background:#2a2038;border:1px solid #49385b;color:#c4adeb;font-size:36px}
+.music-details{display:grid;gap:5px;min-width:0;overflow:hidden}.music-details strong{font-size:19px;font-weight:650;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.music-details span,.music-details small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b6a9c7}
+.music-state{padding-top:3px;border-top:1px solid #352c3e;color:#bba6dd;font-size:12px}.music-state small{font-variant-numeric:tabular-nums}
+.music-transport{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}.music-transport button{height:45px;width:45px;display:grid;place-items:center;background:#282132;border:1px solid #443651;border-radius:50%;color:#e7d8ff}.music-transport button[data-media="play"]{background:#ac91e1;color:#1e142a;border-color:#ac91e1;width:50px;height:50px}.music-transport button:hover:not(:disabled),.music-open:hover:not(:disabled),.music-small:hover:not(:disabled){filter:brightness(1.18)}.music-transport button:disabled,.music-open:disabled,.music-small:disabled{opacity:.4;cursor:default}.music-open{align-self:center}.music-card .feedback{margin:0;min-height:16px;line-height:1.4;text-align:center}.music-search{border-radius:14px}.music-search button{white-space:nowrap}.music-help{margin:-6px 0 0;color:var(--muted);font-size:11px;line-height:1.5}.music-examples{display:grid;gap:7px;color:#dbd0e9}.music-examples b{font-size:12px}
+@media(max-width:540px){.music-card{padding:10px}.music-art{width:54px;height:54px;flex-basis:54px}.music-details strong{font-size:15px}.music-track{gap:10px}.music-transport{gap:6px}.music-state{flex-wrap:wrap}}

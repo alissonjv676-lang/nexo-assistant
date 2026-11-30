@@ -16,7 +16,8 @@ function errorStatus(s, retry) {
 function proposal(name,args) {
   if(name!==tool.name||!args||typeof args.comando!=='string'||!args.comando.trim()||args.comando.length>500)throw Error('A IA retornou um comando inválido.');
   const command=args.comando.trim();
-  if(!['timer','note','task','pc','site','clock','coin'].includes(parseCommand(command).type))throw Error('A IA propôs um comando inválido ou ainda não disponível.');
+  const parsed=parseCommand(command);
+  if(!['timer','note','task','pc','site','clock','coin'].includes(parsed.type)&&!(parsed.type==='media'&&parsed.action==='open'))throw Error('A IA propôs um comando inválido ou ainda não disponível.');
   return {command};
 }
 async function ask({provider,key,model,text,history},fetcher=fetch) {

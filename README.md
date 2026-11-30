@@ -6,7 +6,7 @@ Aplicativo Windows x64 com Electron, interface preta e roxa, robô animado e pai
 
 - Comandos locais: hora, timers, lembretes em memória, notas, tarefas, status de CPU/RAM, cara ou coroa e abertura de sites autorizados.
 - Chat opcional com Gemini ou Groq. Configure as chaves no aplicativo. Sem credenciais no código, CI ou repositório.
-- O histórico do chat é mantido durante a sessão; os timers ainda são cancelados ao encerrar o NEXO. Voz, mídia nativa e lembretes persistentes ainda não foram implementados.
+- O histórico do chat é mantido durante a sessão; os timers ainda são cancelados ao encerrar o NEXO. Voz e lembretes persistentes ainda não foram implementados.
 - Quando a IA sugere um comando permitido, é necessária confirmação no painel. Não há execução de comandos de shell arbitrários.
 
 ## Personalidade e cursor (atualização visual)
@@ -17,6 +17,16 @@ Aplicativo Windows x64 com Electron, interface preta e roxa, robô animado e pai
 - Após 45 segundos de inatividade, brinca por sete segundos; alterna a bolinha e a mosquinha a cada 45 segundos enquanto estiver ocioso, e dorme aos 180 segundos. Atividade do sistema acorda o robô; ações e respostas têm prioridade sobre as brincadeiras. A preferência de movimento reduzido desativa brincadeiras automáticas e animações CSS.
 - Alguns elogios e cumprimentos geram reações locais; o horário de São Paulo também funciona sem API. O estado de fala indica uma resposta textual; escuta é apenas prévia. Microfone e TTS não foram implementados.
 - Esta atualização mantém a versão 0.2.1 e as dependências anteriores. `robot.js` foi incluído no pacote do Electron; não é necessário regenerar o lockfile.
+
+## NEXO Music — controle nativo do Spotify
+
+- Abra o Spotify desktop no Windows 10 1809+ ou Windows 11 e inicie uma faixa. No NEXO, clique em Música e Atualizar. A aba mostra nome, artista, álbum e estado, quando publicados pela sessão de mídia. Atualiza a cada 20 segundos apenas enquanto a aba Música estiver aberta; não mantém processos de mídia rodando em segundo plano.
+- Play, pause, anterior e próxima usam a API Windows GlobalSystemMediaTransportControlsSessionManager por meio de Windows PowerShell 5.1. Não exigem Premium, chaves de API ou login adicional, mas dependem dos controles oferecidos pelo player e das restrições da conta/faixa. Não controlam sessões de navegadores nem outros apps.
+- Comandos locais: `abre Spotify`, `pausa a música`, `despausa a música`, `pula essa música`, `música anterior`, `qual música está tocando?`. `toca Henrique e Juliano` e `pesquisa Djavan no Spotify` abrem a pesquisa no navegador; não iniciam uma música automaticamente. A busca envia apenas o termo ao site do Spotify quando solicitada. Internet continua necessária para streaming.
+- O processo principal aceita apenas ações predefinidas; o script PowerShell é fixo, sem interpolação de texto do usuário. Não usa shell arbitrário, privilégios administrativos, alteração de políticas do Windows, acesso a senha ou cookies. Não há fallback para teclas multimídia que poderiam afetar outro app. Nenhum comando de transporte é repetido automaticamente. O resultado indica se o player aceitou a ação, e o estado retornado pode levar algum tempo para refletir a mudança.
+- Não implementados nesta etapa: controle de dispositivos Spotify Connect, volume, capas de álbuns, pesquisa com reprodução direta, voz e presença inteligente. O ícone musical é apenas decorativo.
+- Para operar sem IA, selecione Local (sem IA) em Configurações e salve; as chaves já armazenadas não precisam ser apagadas. Os comandos de mídia são locais mesmo com um provedor de IA selecionado.
+- Versão de pacote mantida em 0.2.1 (Music). Sem dependências novas; o lockfile existente continua válido. O código nativo requer validação real em Windows com Spotify aberto. Os testes de transporte aqui usam respostas simuladas; o CI Windows também verifica a sintaxe PowerShell.
 
 ## Segurança e armazenamento
 
@@ -40,4 +50,4 @@ Gemini e Groq são opcionais. Os comandos locais não enviam dados para APIs. Ve
 
 ## Próximas etapas
 
-Ferramentas tipadas com validação no main, lembretes persistentes, fallback opcional entre provedores, atualizações por Releases, reconhecimento/síntese de voz, controle de mídia, NEXO Food e Android.
+Ferramentas tipadas com validação no main, lembretes persistentes, fallback opcional entre provedores, atualizações por Releases, presença inteligente, reconhecimento/síntese de voz, volume e recursos avançados de mídia, NEXO Food e Android.

@@ -11,3 +11,8 @@ test('natural reminder daqui a',()=>assert.equal(parseCommand('me lembra de liga
 
 test('São Paulo clock works offline',()=>assert.deepEqual(parseCommand('Que horas são em São Paulo sabe me dizer?'),{type:'clock',timeZone:'America/Sao_Paulo'}));
 test('other cities not guessed',()=>assert.equal(parseCommand('Que horas são em Tóquio?').type,'unknown'));
+
+test('media commands use local parser',()=>{for(const [s,action] of [['Pausa a música','pause'],['Despausa a música','play'],['Pula essa música','next'],['Música anterior','previous'],['Qual música está tocando?','status'],['Abre Spotify','open'],['Toca uma música no Spotify','play'],['Pausa música','pause']])assert.deepEqual(parseCommand(s),{type:'media',action});});
+test('search preserves accents and only opens search',()=>{assert.deepEqual(parseCommand('Toca João Gomes'),{type:'media',action:'search',query:'João Gomes'});assert.deepEqual(parseCommand('Pesquisa Djavan no Spotify'),{type:'media',action:'search',query:'Djavan'});});
+test('non-music search remains unknown',()=>assert.equal(parseCommand('procura o arquivo relatório').type,'unknown'));
+test('too-long music search rejected',()=>assert.equal(parseCommand('toca '+ 'a'.repeat(121)).type,'error'));

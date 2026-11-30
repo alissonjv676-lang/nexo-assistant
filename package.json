@@ -26,7 +26,8 @@
       "package.json",
       "ai.js",
       "storage.js",
-      "robot.js"
+      "robot.js",
+      "media.js"
     ],
     "win": {
       "target": "nsis"
