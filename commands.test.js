@@ -5,3 +5,6 @@ test('tarefa',()=>assert.deepEqual(parseCommand('cria uma tarefa de revisar o si
 test('pc',()=>assert.equal(parseCommand('Como está meu PC?').type,'pc'));
 test('site permitido',()=>assert.deepEqual(parseCommand('abre Google Ads'),{type:'site',name:'google ads'}));
 test('site arbitrario bloqueado',()=>assert.equal(parseCommand('abre https://example.com').type,'unknown'));
+test('timer abbreviated minutes',()=>assert.equal(parseCommand('timer 10 min').seconds,600));
+test('note removes que',()=>assert.equal(parseCommand('anota que preciso comprar café').text,'preciso comprar café'));
+test('natural reminder daqui a',()=>assert.equal(parseCommand('me lembra de ligar daqui a 30 min').seconds,1800));

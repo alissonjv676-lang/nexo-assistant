@@ -9,3 +9,9 @@ test('unknown tool refused',async()=>await assert.rejects(ask(base,async()=>resp
 test('rate limit sanitized',async()=>await assert.rejects(ask(base,async()=>({ok:false,status:429})),/Limite/));
 test('invalid model refused',()=>{assert.equal(validModel('../other'),false);assert.equal(validModel('openai/gpt-oss-20b'),true);});
 test('history bounded',()=>assert.equal(cleanHistory(Array.from({length:20},()=>({role:'user',content:'x'}))).length,8));
+test('gemini low thinking on supported default only',async()=>{await ask({...base,provider:'gemini',model:MODELS.gemini},async(_,opts)=>{assert.deepEqual(JSON.parse(opts.body).generationConfig,{maxOutputTokens:2048,thinkingConfig:{thinkingLevel:'MINIMAL'}});return response({candidates:[{content:{parts:[{text:'ok'}]}}]});});});
+test('gemini max tokens cannot trigger tool',async()=>await assert.rejects(ask({...base,provider:'gemini',model:MODELS.gemini},async()=>response({candidates:[{finishReason:'MAX_TOKENS',content:{parts:[{functionCall:{name:'propor_comando',args:{comando:'timer 5 minutos'}}}]}}]})),/limite/));
+test('gemini blocked request',async()=>await assert.rejects(ask({...base,provider:'gemini',model:MODELS.gemini},async()=>response({promptFeedback:{blockReason:'SAFETY'}})),/bloqueou/));
+test('groq max tokens',async()=>await assert.rejects(ask(base,async()=>response({choices:[{finish_reason:'length',message:{content:'partial'}}]})),/limite/));
+test('retry-after reported, no automatic retry',async()=>{let n=0;await assert.rejects(ask(base,async()=>{n++;return {ok:false,status:429,headers:{get:()=> '15'}};}),/15 segundo/);assert.equal(n,1);});
+test('proposal must match allowed command in main-side adapter',async()=>await assert.rejects(ask(base,async()=>response({choices:[{message:{tool_calls:[{function:{name:'propor_comando',arguments:'{"comando":"abre https://example.com"}'}}]}}]})),/inválido/));

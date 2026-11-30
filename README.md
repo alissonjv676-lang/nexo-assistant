@@ -1,27 +1,34 @@
-# NEXO v0.1 - prototipo desktop local
+# NEXO v0.2.1 — Assistente pessoal para Windows
 
-Nome provisorio. Windows x64. Sem APIs, telemetria ou comandos arbitrarios. Interface sempre no topo, notas locais, timers em memoria, relogio e comandos de texto simples. Fechar o aplicativo cancela timers; notas permanecem. Nao inclui IA generativa, microfone ou controle avancado do PC nesta versao.
+Aplicativo Windows x64 com Electron, interface preta e roxa, robô animado e painel expansível. Android é uma etapa futura.
 
-## GitHub
+## Recursos atuais
 
-Crie um repositorio privado e envie todos os arquivos, inclusive `.github/workflows/windows.yml`. Para preservar arquivos ocultos, prefira Git/GitHub Desktop. Em Actions, selecione Build Windows e Run workflow se nao iniciar automaticamente. Apos a compilacao, baixe o artefato NEXO-Windows-x64. O instalador nao e assinado; valide a origem e nao ignore alertas de seguranca indiscriminadamente. O workflow usa npm install porque o lockfile ainda nao foi gerado; apos a primeira instalacao, versione package-lock.json e mude para npm ci.
+- Comandos locais: hora, timers, lembretes em memória, notas, tarefas, status de CPU/RAM, cara ou coroa e abertura de sites autorizados.
+- Chat opcional com Gemini ou Groq. Configure as chaves no aplicativo. Sem credenciais no código, CI ou repositório.
+- O histórico do chat é mantido durante a sessão; os timers ainda são cancelados ao encerrar o NEXO. Voz, mídia nativa e lembretes persistentes ainda não foram implementados.
+- Quando a IA sugere um comando permitido, é necessária confirmação no painel. Não há execução de comandos de shell arbitrários.
 
-## Teste local
+## Segurança e armazenamento
 
-Node.js 24 e Git sao recomendados. Execute `npm install`, `npm test`, `npm start`. Para gerar o instalador no Windows: `npm run build`.
+O processo renderer está isolado (contextIsolation, sandbox, nodeIntegration desativado), com IPC restrito e CSP. As chaves são protegidas por safeStorage no Windows. A configuração antiga é migrada automaticamente para schemaVersion 1. Notas e tarefas têm backup da última gravação válida; se o JSON estiver danificado, a cópia original é preservada como `.corrupt-*` e o backup válido é restaurado quando disponível. O backup de configurações não guarda chaves (nem cifradas), para evitar restaurar credenciais antigas. Em caso de recuperação, recadastre as chaves. Não compartilhe a pasta userData.
 
-## Comandos
+O empacotamento configura Electron Fuses para desabilitar RunAsNode, argumentos de inspeção e NODE_OPTIONS, além de exigir o ASAR com verificação de integridade. O instalador continua sem assinatura digital; os fuses não substituem assinatura. Baixe apenas do repositório confiável.
 
-- timer 10 minutos para pizza
-- anota comprar cafe
-- minhas notas
-- que horas sao?
-- cara ou coroa
+## Compilação pelo GitHub
 
-## Proximas etapas
+O workflow `.github/workflows/windows.yml` gera um artefato `NEXO-Lockfile` se ainda não houver `package-lock.json` versionado. Nesse caso, não compila o instalador. Extraia o artefato e envie o `package-lock.json` para a raiz do repositório, no mesmo commit de versão correspondente. O próximo build executará `npm ci`, `npm test` e `npm run build`, publicando `NEXO-Windows-x64` como artefato. Não envie node_modules ou dist ao GitHub.
 
-Configuracoes com armazenamento seguro de chaves (Electron safeStorage), IA opt-in com selecao de provedor/modelo e limites, Vosk/Piper, ferramentas locais permitidas. Nunca versionar chaves. Nao executar comandos de shell gerados pela IA.
+Para desenvolvimento local, use Node.js 24. Se o lockfile existir, execute `npm ci`; depois `npm test`, `npm start`. No Windows, `npm run build` gera o instalador. Se as dependências forem alteradas, atualize e versione o lockfile antes da compilação.
 
-## Validacao
+## IA e custo
 
-Testes unitarios do interpretador local e verificacao sintatica realizados no ambiente de desenvolvimento. Compilacao do instalador e teste grafico no Windows ainda pendentes.
+Gemini e Groq são opcionais. Os comandos locais não enviam dados para APIs. Verifique os limites da sua conta e mantenha a cobrança desativada se quiser evitar custos. Mensagens enviadas à IA são processadas pelo provedor selecionado. O aplicativo não troca automaticamente de provedor nem repete requisições após limite de uso. Erros de bloqueio, limite de saída e HTTP 429 são informados no chat.
+
+## Testes
+
+`npm test` usa o runner nativo do Node.js, sem dependências externas. Os testes de API utilizam respostas simuladas. A compilação Windows e os testes reais de Gemini/Groq precisam ser validados no ambiente do usuário.
+
+## Próximas etapas
+
+Ferramentas tipadas com validação no main, lembretes persistentes, fallback opcional entre provedores, atualizações por Releases, reconhecimento/síntese de voz, controle de mídia, NEXO Food e Android.

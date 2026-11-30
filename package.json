@@ -1,6 +1,6 @@
 {
   "name": "nexo-assistant",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Assistente desktop local",
   "author": "NEXO",
   "main": "main.js",
@@ -24,7 +24,8 @@
       "style.css",
       "renderer.js",
       "package.json",
-      "ai.js"
+      "ai.js",
+      "storage.js"
     ],
     "win": {
       "target": "nsis"
@@ -33,6 +34,13 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
     }
   }
 }
