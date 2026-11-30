@@ -1,1 +1,37 @@
-{"name":"nexo-assistant","version":"0.1.0","description":"Assistente desktop local","author":"NEXO","main":"main.js","scripts":{"start":"electron .","build":"electron-builder --win --x64 --publish never","test":"node --test"},"devDependencies":{"electron":"45.5.0","electron-builder":"^26.0.0"},"build":{"appId":"local.nexo.assistant","productName":"NEXO","files":["main.js","preload.js","commands.js","index.html","style.css","renderer.js","package.json"],"win":{"target":"nsis"},"nsis":{"oneClick":false,"perMachine":false,"allowToChangeInstallationDirectory":true}}}
+{
+  "name": "nexo-assistant",
+  "version": "0.1.1",
+  "description": "Assistente desktop local",
+  "author": "NEXO",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --x64 --publish never",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "local.nexo.assistant",
+    "productName": "NEXO",
+    "files": [
+      "main.js",
+      "preload.js",
+      "commands.js",
+      "index.html",
+      "style.css",
+      "renderer.js",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
