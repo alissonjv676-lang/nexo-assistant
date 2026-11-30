@@ -25,7 +25,8 @@
       "renderer.js",
       "package.json",
       "ai.js",
-      "storage.js"
+      "storage.js",
+      "robot.js"
     ],
     "win": {
       "target": "nsis"

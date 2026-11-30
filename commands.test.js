@@ -8,3 +8,6 @@ test('site arbitrario bloqueado',()=>assert.equal(parseCommand('abre https://exa
 test('timer abbreviated minutes',()=>assert.equal(parseCommand('timer 10 min').seconds,600));
 test('note removes que',()=>assert.equal(parseCommand('anota que preciso comprar café').text,'preciso comprar café'));
 test('natural reminder daqui a',()=>assert.equal(parseCommand('me lembra de ligar daqui a 30 min').seconds,1800));
+
+test('São Paulo clock works offline',()=>assert.deepEqual(parseCommand('Que horas são em São Paulo sabe me dizer?'),{type:'clock',timeZone:'America/Sao_Paulo'}));
+test('other cities not guessed',()=>assert.equal(parseCommand('Que horas são em Tóquio?').type,'unknown'));

@@ -1,0 +1,10 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {EXPRESSIONS,gazeVector,gazeTarget,idleBehavior,reaction}=require('./robot');
+test('13 unique expressions',()=>assert.equal(Object.keys(EXPRESSIONS).length,13));
+test('gaze follows global cursor in all quadrants',()=>{assert.deepEqual(gazeVector(300,0),{x:1,y:0});assert.deepEqual(gazeVector(-300,0),{x:-1,y:0});assert.deepEqual(gazeVector(0,300),{x:0,y:1});assert.deepEqual(gazeVector(0,-300),{x:0,y:-1});});
+test('gaze dampens near center and invalid inputs',()=>{assert.equal(gazeVector(15,0).x,.2);assert.deepEqual(gazeVector(0,0),{x:0,y:0});assert.deepEqual(gazeVector(Infinity,0),{x:0,y:0});});
+test('eyes remain inside visor; expressive shapes stay centered',()=>{assert.deepEqual(gazeTarget('idle','none',{x:20,y:-20}),{x:5.5,y:-4});assert.deepEqual(gazeTarget('angry','none',{x:1,y:1}),{x:0,y:0});assert.deepEqual(gazeTarget('think','none',{x:1,y:1}),{x:0,y:0});});
+test('idle plays ball then fly, rests between and sleeps at 180s',()=>{assert.equal(idleBehavior(44).play,'none');assert.equal(idleBehavior(45).play,'ball');assert.equal(idleBehavior(52).play,'none');assert.equal(idleBehavior(90).play,'fly');assert.equal(idleBehavior(179).mood,'idle');assert.equal(idleBehavior(180).mood,'sleep');assert.equal(idleBehavior(0).mood,'idle');});
+test('active tasks and previews are not interrupted',()=>{for(const flag of [{busy:true},{manual:true},{enabled:false}])assert.deepEqual(idleBehavior(200,flag),{mood:'idle',play:'none'});});
+test('reduced motion disables idle play',()=>{assert.equal(idleBehavior(45,{reducedMotion:true}).play,'none');assert.equal(idleBehavior(180,{reducedMotion:true}).mood,'sleep');});
+test('play props direct gaze',()=>{assert.deepEqual(gazeTarget('idle','ball',{}),{x:5,y:3});assert.deepEqual(gazeTarget('idle','fly',{}),{x:5,y:-3});});
+test('local conversation reactions',()=>{assert.equal(reaction('Te amo!'),'love');assert.equal(reaction('kkkk'),'laugh');assert.equal(reaction('Valeu!'),'success');assert.equal(reaction('Uau!'),'surprise');assert.equal(reaction('Show de bola'),'cool');assert.equal(reaction('o que é IA?'),'talk');});
