@@ -15,7 +15,7 @@ let dailyResizeTimer=null;
 function cancelDailyResize(){if(dailyResizeTimer!==null)clearInterval(dailyResizeTimer);dailyResizeTimer=null;}
 function resize(expanded,presentation='panel'){cancelDailyResize();const {x,y,width,height}=screen.getDisplayMatching(win.getBounds()).workArea;const full=expanded&&presentation!=='daily';const w=Math.min(width-12,full?940:320);const h=Math.min(height-8,full?620:60);win.setBounds({x:Math.round(x+(width-w)/2),y,width:w,height:h});}
 const dailyActive=()=>!!presence&&!!win&&!win.isDestroyed()&&presence.snapshot().expanded&&presence.snapshot().presentation==='daily'&&win.isVisible();
-function animateDaily(scene,reducedMotion){if(!validScene(scene)||typeof reducedMotion!=='boolean')throw Error('Etapa inválida.');if(!dailyActive())return false;currentDailyScene=scene;cancelDailyResize();const from=win.getBounds(),target=dailyBounds(screen.getDisplayMatching(from).workArea,scene);if(reducedMotion){win.setBounds(target);return true;}const start=Date.now();dailyResizeTimer=setInterval(()=>{if(!dailyActive()){cancelDailyResize();return;}const t=Math.min(1,(Date.now()-start)/270);try{win.setBounds(interpolateBounds(from,target,t));}catch{cancelDailyResize();return;}if(t>=1)cancelDailyResize();},16);return true;}
+function animateDaily(scene,reducedMotion){if(!validScene(scene)||typeof reducedMotion!=='boolean')throw Error('Etapa inválida.');if(!dailyActive())return false;currentDailyScene=scene;cancelDailyResize();const from=win.getBounds(),target=dailyBounds(screen.getDisplayMatching(from).workArea,scene);if(reducedMotion){win.setBounds(target);return true;}const start=Date.now();dailyResizeTimer=setInterval(()=>{if(!dailyActive()){cancelDailyResize();return;}const t=Math.min(1,(Date.now()-start)/480);try{win.setBounds(interpolateBounds(from,target,t));}catch{cancelDailyResize();return;}if(t>=1)cancelDailyResize();},16);return true;}
 async function create(){
   session.defaultSession.setPermissionRequestHandler((_wc,_permission,cb)=>cb(false));session.defaultSession.setPermissionCheckHandler(()=>false);
   let initialMode='smart';try{initialMode=(await serial(()=>read('presence'))).mode;}catch{}
@@ -47,6 +47,7 @@ handle('daily:open',()=>presence.openDaily());
 handle('daily:layout',(scene,reducedMotion)=>animateDaily(scene,reducedMotion));
 handle('daily:voice',(text,mode)=>{if(!dailyActive())return {status:'cancelled'};return dailyVoice.speak(text,{mode,stage:currentDailyScene});});
 handle('daily:voice-stop',()=>dailyVoice.stop());
+handle('daily:location',city=>daily.location(city));
 handle('daily:weather',city=>daily.weather(city));
 handle('daily:news',()=>daily.news());
 handle('daily:article',url=>daily.openNews(url));
