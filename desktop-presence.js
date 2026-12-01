@@ -75,7 +75,7 @@ function createDesktopPresence({win,screen,powerMonitor,globalShortcut,Tray,Menu
     if(value!=='always'&&!recoverable())throw Error('Atalho e bandeja indisponíveis. Mantenha o NEXO visível.');
     await saveMode(value);if(!alive())return snapshot();mode=value;manualHidden=false;policy.reset(now(),3000);rebuildTray();if(!expanded){if(mode==='always')setPlacement('top');tick();}return emit();
   }
-  function onBlur(){clearTimeout(blurTimer);blurTimer=setTimeout(()=>{if(alive()&&expanded&&!win.isFocused())collapse(true);},100);}
+  function onBlur(){clearTimeout(blurTimer);blurTimer=setTimeout(()=>{if(alive()&&expanded&&presentation!=='daily'&&!win.isFocused())collapse(true);},100);}
   function onLock(){locked=true;if(expanded)collapse(true);else setPlacement('hidden');}
   function onUnlock(){locked=false;policy.reset(now(),0);tick();}
   function start(){
