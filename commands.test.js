@@ -27,3 +27,5 @@ test('does not treat music advice or negations as actions',()=>{
   for(const text of ['não pausa a música','como pausar a música?','explique o Spotify','qual música devo ouvir?','como tocar guitarra?','para o computador'])assert.equal(parseCommand(text).type,'unknown',text);
 });
 test('conversational search keeps original artist spelling',()=>assert.deepEqual(parseCommand('Nexo, pode tocar João Gomes no Spotify?'),{type:'media',action:'search',query:'João Gomes'}));
+
+require('node:test').test('weather questions are local',()=>{for(const text of ['Vai chover hoje?', 'Como tá o clima?', 'Previsão do tempo','Mostra o clima'])require('node:assert/strict').deepEqual(parseCommand(text),{type:'weather'});});

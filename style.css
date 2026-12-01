@@ -201,3 +201,102 @@ header button .identity b{font-size:13px}.identity small{font-size:11px}
 .daily-intro-scene .robot{width:45px;height:40px;flex:none;}
 .daily-intro-copy{font-size:11px;font-weight:600;color:#ddd0ef;}
 #daily-panel:has(.daily-intro-scene) .daily-footer{display:none;}
+
+/* Daily Build: one evolving island, never a swipeable slide deck. */
+#daily-panel .daily-footer,#daily-panel #daily-voice,#daily-panel .daily-voice-status{display:none!important}
+#daily-panel .daily-head-actions #daily-auto{font-size:11px;opacity:1}
+#daily-panel .daily-head-actions #daily-auto[aria-pressed=true]{background:#19171c;border-color:#35303b;color:#d0c6dc}
+#daily-panel .daily-head{top:12px;right:13px}
+#daily-panel .daily-content{overflow:hidden}
+.daily-location-scene .daily-locator.weather-built{padding:0;display:block;background-color:#19191c}
+.daily-locator.weather-built:before{opacity:0;pointer-events:none}
+.daily-locator.weather-built>.daily-city-map{opacity:.42;animation:none!important;transition:opacity .65s ease}
+.daily-locator.weather-built .locator-copy[hidden],.daily-locator.weather-built .locator-scan[hidden]{display:none!important}
+.daily-weather-main.build-weather{position:absolute;inset:0;display:flex;flex-direction:column;padding:11px 10px 7px;gap:7px;border:0;background:linear-gradient(180deg,#08080b43,#08080b99);border-radius:13px;overflow:hidden;animation:daily-build-overlay .6s ease both}
+@keyframes daily-build-overlay{from{opacity:0}to{opacity:1}}
+.build-weather .daily-weather-bg{background:transparent!important;opacity:.55;z-index:0}
+.build-weather .daily-weather-bg:after{background:none}
+.build-weather .daily-weather-top,.build-weather .daily-hours,.build-weather .daily-weather-caption,.build-weather .daily-weather-foot{position:relative;z-index:2}
+.build-weather .daily-weather-top{min-height:62px;flex:none;opacity:0;transform:translateY(-5px);transition:opacity .45s,transform .45s;align-items:center}
+.build-weather .daily-weather-top.built{opacity:1;transform:none}
+.build-weather .daily-weather-place{padding:14px 42px 0 0;max-width:55%;text-align:right;gap:3px}
+.build-weather .daily-weather-now{gap:8px;min-width:0}
+.build-weather .daily-temperature{font-size:34px;line-height:1.05}
+.build-weather .daily-weather-icon{width:45px;height:45px;flex:none}
+.weather-rain-summary{font-size:10px;color:#b6cde8;line-height:1.2;transition:color .25s}
+.weather-rain-summary.rain-emphasis{color:#e0c5ff;text-decoration:underline;text-underline-offset:3px}
+.build-weather .build-hours{display:grid;grid-template-columns:repeat(var(--hour-count,5),minmax(0,1fr));gap:5px;min-height:84px;flex:none}
+.build-weather .build-hour{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:5px 3px;gap:2px;min-height:82px;max-width:100%;background:#252428dc;border:1px solid #3b383e;border-radius:8px;position:relative;animation:hour-build .36s cubic-bezier(.16,1,.3,1) both;transition:background .2s,border-color .2s,box-shadow .2s}
+@keyframes hour-build{from{opacity:0;transform:translateY(9px) scale(.96)}to{opacity:1;transform:none}}
+.build-hour .daily-hour-icon{height:25px;width:25px}
+.build-hour .daily-hour-rain{color:#afd0ef;font-size:11px}
+.build-hour .rain-meter{height:3px;width:85%;background:#45414b;border-radius:5px;overflow:hidden;margin-top:2px}
+.build-hour .rain-meter i{display:block;height:100%;background:#9dc2e9;border-radius:5px}
+.build-weather .build-hour.is-highlight{transform:none;background:#49345d;border-color:#b49bdc;box-shadow:inset 0 0 0 1px #d6bdf52a}
+.build-weather .build-hour.is-highlight:after{display:none}
+.build-weather .build-hour.now-focus{background:#453357;border-color:#e0c5ff;box-shadow:inset 0 0 0 1px #d6bdf54a}
+.build-weather .build-hour.rain-focus{background:#293b55;border-color:#90bce7;box-shadow:inset 0 0 0 1px #90bce733}
+.build-weather .daily-weather-caption{min-height:15px;font-size:11px;line-height:1.2;white-space:normal;flex:none}
+.build-weather .daily-weather-foot{margin-top:auto;flex:none;gap:3px 7px}
+.build-weather .daily-weather-foot .daily-source,.build-weather .daily-weather-foot .daily-muted{font-size:9px}
+.weather-error-copy{max-width:90%!important}
+.daily-tasks-scene,.daily-news-scene,.daily-summary-scene,.daily-player-scene{padding-bottom:10px}
+@media(prefers-reduced-motion:reduce){.build-weather .daily-weather-top,.build-weather .build-hour,.daily-weather-main.build-weather{animation:none!important;transition:none!important}}
+/* Fit the forecast at compact native bounds. */
+.build-weather .build-hours{min-height:76px}
+.build-weather .build-hour{height:79px;min-height:79px;gap:2px;padding:4px 3px;line-height:1.05}
+.build-weather .build-hour strong{line-height:1.05}
+.build-weather .build-hour .daily-hour-icon{height:23px;width:23px;line-height:1}
+.build-weather .daily-weather-place{padding-top:11px}
+.build-weather .daily-weather-foot{margin-top:0;min-height:13px;line-height:1.05}
+.build-weather .daily-weather-foot .daily-source{padding:0 2px;min-height:0;height:auto}
+.build-hour .rain-meter{display:block;flex:none;height:3px;min-height:3px;width:85%;margin-top:2px}
+.build-hour .rain-meter[hidden]{display:none}
+.build-weather .build-hour .daily-hour-time,.build-weather .build-hour .daily-hour-rain{line-height:1.05;flex:none}
+.build-weather .build-hour .daily-hour-icon{flex:none}
+.build-weather[data-theme=rain] .weather-rain,.build-weather[data-theme=storm] .weather-rain{opacity:.8;animation:rain-fall .8s linear infinite}
+.daily-location-scene .is-scanning .locator-sweep{animation-duration:1.8s;animation-iteration-count:1}
+.daily-location-scene .locator-copy{padding:7px 9px;max-width:64%}
+.daily-location-scene .locator-label{font-size:14px}
+@media(prefers-reduced-motion:reduce){.build-weather .weather-rain{animation:none!important}}
+
+/* Core 0.3: matte compact surface, small reusable vector mascot. */
+:root{--bg:#14121a;--card:#1b1821;--border:#302b38;--text:#eeebf2;--muted:#b3aabd;--accent:#ac96ce;--light:#e0d3f4;--deep:#352b43}
+#shell:not(.daily-mode){background:#15131b;border-radius:0 0 19px 19px;border:1px solid #302b38;border-top:0;box-shadow:none}
+#shell:not(.expanded):not(.corner-pet){background:#101014;border-radius:0 0 16px 16px}
+#shell:not(.daily-mode)>header{height:48px;background:#17151e;border-bottom:1px solid #302b38}
+#shell:not(.daily-mode)>header>button{height:48px;width:100%;max-width:100%;padding:0 17px;gap:9px;border-radius:0;justify-content:flex-start;background:transparent}
+#shell:not(.daily-mode)>header>button:hover{background:#ffffff06}
+#shell:not(.expanded):not(.corner-pet)>header{height:39px;background:transparent;border:0}
+#shell:not(.expanded):not(.corner-pet)>header>button{height:39px;width:100%;padding:0 13px;gap:8px;justify-content:center}
+#shell:not(.daily-mode)>header #robot{width:43px;height:32px;flex:0 0 43px;overflow:visible}
+#shell:not(.expanded):not(.corner-pet)>header #robot{width:37px;height:28px;flex-basis:37px}
+#shell:not(.expanded) .identity{display:flex;align-items:center;flex:1;gap:7px;min-width:0;overflow:hidden;white-space:nowrap}
+#shell:not(.expanded) .identity b{font-size:11px;letter-spacing:.08em}
+#shell:not(.expanded) .identity small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shell:not(.expanded):not(.corner-pet) .chevron{position:static;width:auto;height:auto;line-height:1;background:none;color:#a59aaf;font-size:12px;flex:none}
+#shell:not(.expanded) #clock{font-size:11px;color:#b8b0c2;flex:none}
+#shell.expanded:not(.daily-mode) .identity{display:flex;align-items:center;gap:10px;flex:1}
+#shell.expanded:not(.daily-mode) .identity b{font-size:13px}
+#shell.expanded:not(.daily-mode) .identity small{font-size:11px}
+.island-dot{width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:#a99ac2;box-shadow:none}
+#island-track{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:500;color:#e7e1ef;border-left:1px solid #38323f;padding-left:9px}
+#shell.is-playing:not(.expanded) .identity,#shell.is-playing:not(.expanded) #clock{display:none}
+#shell.is-playing .island-dot{background:#83b599}
+#shell.corner-pet:not(.expanded){background:transparent;border:0}
+#shell.corner-pet:not(.expanded)>header,#shell.corner-pet:not(.expanded)>header>button{height:100%;padding:0;justify-content:center;background:transparent;border:0}
+#shell.corner-pet:not(.expanded)>header #robot{width:52px;height:43px;flex:0 0 52px}
+#shell.corner-pet .island-dot,#shell.corner-pet #island-track,#shell.corner-pet .identity{display:none!important}
+.robot-shell{fill:#bdb5cb}.robot-ear{fill:#83778f}.robot-face{fill:#15131b}.robot-rim{stroke:#eee7f4;opacity:.28}.antenna-line{stroke:#b3a6c9}.antenna-dot{fill:#b9a5d6}
+.expression{fill:#e3d9f0}.feature-stroke{stroke:#e3d9f0}.robot[data-mood="love"] .gaze .expression{fill:#dcb4d0}.robot[data-mood="success"] .gaze .expression{fill:#e5d2a0}
+.robot[data-mood="think"] .antenna-dot,.robot[data-mood="success"] .antenna-dot{animation:core-signal 1.3s ease-in-out infinite alternate}
+@keyframes core-signal{from{opacity:.65}to{opacity:1}}
+.robot.music-groove[data-mood="idle"][data-play="none"] .robot-head{animation:core-groove 1.5s ease-in-out infinite}
+@keyframes core-groove{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-1px)}}
+#shell.suspended .robot *,#shell.suspended .daily-scene *{animation-play-state:paused!important}
+#view-settings[hidden] .large-robot *,#view-settings[hidden] .thumb-robot *{animation-play-state:paused!important}
+#panel{border-top:0;grid-template-columns:153px minmax(0,1fr)}aside{background:#18151e;border-color:#302b38}.sidebrand b{letter-spacing:.1em}.workspace{background:#14121a}.chatcard,.widgets article,.settings-card,.music-card{background:#1c1923;border-color:#302b38}.bot{background:#282430}.user{background:#40344f}.composer{background:#211d29;border-color:#41374e}.composer:focus-within{border-color:#a18bbd}.composer button{background:#9a83bd}.shortcuts button{background:#24202c;border-color:#302b38}.heading h1{font-weight:650;letter-spacing:-.04em}.local{color:#c4b8d3}.dot{box-shadow:none}
+@media(prefers-reduced-motion:reduce){.robot *{animation:none!important;transition:none!important}}
+
+/* Keep the sidebar cards inside the shorter Core panel. */
+.widgets{min-height:0;overflow-y:auto}.widgets article{min-height:0;padding:11px}.widgets article p{margin:5px 0;line-height:1.35}.widgets article strong{font-size:24px}.shortcuts{gap:5px}.shortcuts button{padding:5px 8px;font-size:11px}
