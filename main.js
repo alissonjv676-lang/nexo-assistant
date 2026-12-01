@@ -1,6 +1,8 @@
 const {app,BrowserWindow,ipcMain,screen,Notification,safeStorage,shell,session,powerMonitor,globalShortcut,Tray,Menu,nativeImage}=require('electron');
 const path=require('node:path');const os=require('node:os');const {MODELS,validModel,ask}=require('./ai');const {createStore}=require('./storage');const {gazeVector}=require('./robot');const {createMediaController}=require('./media');const {createDesktopPresence}=require('./desktop-presence');
 const {createDailyService}=require('./daily');
+const {createForegroundMonitor}=require('./foreground');
+const foregroundMonitor=createForegroundMonitor({convert:b=>screen.screenToDipRect(null,b)});
 const {dailyBounds,interpolateBounds,validScene}=require('./daily-layout');
 const {createDailyVoice}=require('./daily-voice');
 const dailyVoice=createDailyVoice();
@@ -19,8 +21,8 @@ async function create(){
   win=new BrowserWindow({width:320,height:60,show:false,frame:false,transparent:true,resizable:false,alwaysOnTop:true,backgroundColor:'#00000000',webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
   resize(false);
-  presence=createDesktopPresence({win,screen,powerMonitor,globalShortcut,Tray,Menu,nativeImage,app,resize,initialMode,saveMode:mode=>serial(()=>write('presence',{mode})),onState:state=>{if(!state.expanded||state.presentation!=='daily'||!state.visible){cancelDailyResize();dailyVoice.stop();}if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('presence:state',state);}});
-  await win.loadFile('index.html');presence.start();
+  presence=createDesktopPresence({win,screen,powerMonitor,globalShortcut,Tray,Menu,nativeImage,app,resize,initialMode,foreground:()=>foregroundMonitor.sample(),foregroundUnavailable:()=>foregroundMonitor.unavailable(),saveMode:mode=>serial(()=>write('presence',{mode})),onState:state=>{if(!state.expanded||state.presentation!=='daily'||!state.visible){cancelDailyResize();dailyVoice.stop();}if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('presence:state',state);}});
+  await win.loadFile('index.html');foregroundMonitor.start();presence.start();
 }
 function trusted(e){if(!win||e.sender!==win.webContents||e.senderFrame!==win.webContents.mainFrame)throw Error('Origem invalida');}
 function handle(name,fn){ipcMain.handle(name,(e,...args)=>{trusted(e);return fn(...args);});}
@@ -54,4 +56,4 @@ handle('media:search',query=>media.search(query));
 handle('ai:settings',()=>serial(async()=>publicSettings(await settings())));
 handle('ai:save',data=>serial(async()=>{if(!data||!['local','gemini','groq'].includes(data.provider))throw Error('Provedor inválido.');const s=await settings();for(const p of Object.keys(MODELS)){if(!validModel(data.models?.[p])||(p==='gemini'&&data.models[p].includes('/')))throw Error('Nome de modelo inválido.');s.models[p]=data.models[p];if(data.remove?.[p]===true)delete s.keys[p];const key=data.keys?.[p];if(key!==undefined&&key!==''){if(typeof key!=='string'||key.length>512||/\s/.test(key))throw Error('Chave inválida.');if(!safeStorage.isEncryptionAvailable())throw Error('Proteção de chaves indisponível neste computador.');s.keys[p]=safeStorage.encryptString(key).toString('base64');}}s.provider=data.provider;if(s.provider!=='local'&&!s.keys[s.provider])throw Error('Cadastre uma chave para o provedor escolhido.');await write('ai-settings',s);recoveryWarnings.delete('ai-settings');return publicSettings(s);}));
 handle('ai:ask',async(text,history)=>{if(aiBusy)throw Error('Já estou processando uma mensagem.');aiBusy=true;try{const s=await serial(settings);const p=s.provider;if(p==='local'||!Object.hasOwn(MODELS,p)||!s.keys[p])throw Error('Escolha Gemini ou Groq nas configurações.');if(!safeStorage.isEncryptionAvailable())throw Error('Proteção de chaves indisponível.');let key;try{key=safeStorage.decryptString(Buffer.from(s.keys[p],'base64'));}catch{throw Error('Não consegui recuperar a chave. Cadastre novamente.');}return await ask({provider:p,key,model:s.models[p],text:checkText(text),history});}finally{aiBusy=false;}});
-if(!app.requestSingleInstanceLock()){app.quit();}else{app.on('second-instance',()=>{if(presence)presence.open();});app.whenReady().then(create).catch(e=>{console.error('Falha ao iniciar NEXO:',e.message);app.quit();});app.on('will-quit',()=>{cancelDailyResize();dailyVoice.stop();presence?.dispose();});app.on('window-all-closed',()=>app.quit());}
+if(!app.requestSingleInstanceLock()){app.quit();}else{app.on('second-instance',()=>{if(presence)presence.open();});app.whenReady().then(create).catch(e=>{console.error('Falha ao iniciar NEXO:',e.message);app.quit();});app.on('will-quit',()=>{cancelDailyResize();dailyVoice.stop();foregroundMonitor.stop();presence?.dispose();});app.on('window-all-closed',()=>app.quit());}

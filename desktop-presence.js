@@ -2,7 +2,7 @@
 const {MODES,validMode,compactBounds,cornerBounds,chooseCorner,createPolicy,POLL_MS}=require('./presence');
 // Native Electron integration. No global keyboard hook, screen capture, window titles or process enumeration.
 const ICON_DATA='data:image/png;base64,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';
-function createDesktopPresence({win,screen,powerMonitor,globalShortcut,Tray,Menu,nativeImage,app,resize,initialMode,saveMode,onState,now=Date.now}){
+function createDesktopPresence({win,screen,powerMonitor,globalShortcut,Tray,Menu,nativeImage,app,resize,initialMode,saveMode,onState,foreground=()=>({kind:'unknown'}),foregroundUnavailable=()=>false,now=Date.now}){
   const policy=createPolicy();
   let mode=validMode(initialMode)?initialMode:'smart',expanded=false,manualHidden=false,locked=false,placement='top',presentation='panel';
   let tray=null,shortcut='',revision=0,timer=null,blurTimer=null,started=false,disposed=false,warning='';
@@ -35,7 +35,8 @@ function createDesktopPresence({win,screen,powerMonitor,globalShortcut,Tray,Menu
     if(locked||manualHidden){setPlacement('hidden');return;}
     if(expanded)return;
     try{
-      const next=policy.decide({now:now(),mode,placement,expanded,focused:win.isFocused(),locked,manualHidden,idleSeconds:powerMonitor.getSystemIdleTime(),cursor:screen.getCursorScreenPoint(),workArea:area()});
+      if(foregroundUnavailable()&&!warning.includes('janela ativa')){warning=(warning?warning+' ':'')+'Detecção de janela ativa indisponível. Use o atalho ou selecione Sempre visível.';emit();}
+      const next=policy.decide({now:now(),mode,placement,expanded,focused:win.isFocused(),locked,manualHidden,idleSeconds:powerMonitor.getSystemIdleTime(),cursor:screen.getCursorScreenPoint(),workArea:area(),foreground:foreground()});
       setPlacement(next);
     }catch{if(recoverable())setPlacement('hidden');}
   }
@@ -50,7 +51,8 @@ function createDesktopPresence({win,screen,powerMonitor,globalShortcut,Tray,Menu
     if(win.isFocused())win.blur();
     if(locked||manualHidden)setPlacement('hidden');
     else if(mode==='always')setPlacement('top');
-    else setPlacement(chooseCorner(area(),screen.getCursorScreenPoint()));
+    else if(foreground().kind==='desktop'){setPlacement('top');}
+    else {setPlacement('hidden');tick();}
     return emit();
   }
   function setExpanded(value){if(typeof value!=='boolean')throw Error('Estado da janela inválido.');return value?open():collapse(false);}
@@ -71,7 +73,7 @@ function createDesktopPresence({win,screen,powerMonitor,globalShortcut,Tray,Menu
   async function changeMode(value){
     if(!validMode(value))throw Error('Modo de presença inválido.');
     if(value!=='always'&&!recoverable())throw Error('Atalho e bandeja indisponíveis. Mantenha o NEXO visível.');
-    await saveMode(value);if(!alive())return snapshot();mode=value;manualHidden=false;policy.reset(now(),3000);rebuildTray();if(!expanded)setPlacement('top');tick();return emit();
+    await saveMode(value);if(!alive())return snapshot();mode=value;manualHidden=false;policy.reset(now(),3000);rebuildTray();if(!expanded){if(mode==='always')setPlacement('top');tick();}return emit();
   }
   function onBlur(){clearTimeout(blurTimer);blurTimer=setTimeout(()=>{if(alive()&&expanded&&!win.isFocused())collapse(true);},100);}
   function onLock(){locked=true;if(expanded)collapse(true);else setPlacement('hidden');}

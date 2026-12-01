@@ -1,6 +1,6 @@
-# NEXO Daily Flow + Corner Presence (v0.2.1)
+# NEXO Daily Island + Context Presence (v0.2.1)
 
-Pacote cumulativo: inclui a presença nos cantos, os comandos naturais do Spotify e a nova rotina cinematográfica. Sem novas dependências npm. Mantenha o package-lock.json e o workflow atuais. O rodapé identifica Daily Flow.
+Pacote cumulativo: inclui a presença contextual, os comandos naturais do Spotify e a rotina Daily Island. Sem novas dependências npm. Mantenha o package-lock.json e o workflow atuais. O rodapé identifica Context Presence.
 
 ## Como utilizar
 
@@ -72,10 +72,16 @@ Gemini e Groq são opcionais. Os comandos locais não enviam dados para APIs. Ve
 
 Ferramentas tipadas com validação no main, lembretes persistentes, fallback opcional entre provedores, atualizações por Releases, presença inteligente, reconhecimento/síntese de voz, volume e recursos avançados de mídia, NEXO Food e Android.
 
-## Corner Presence (v0.2.1)
+## Context Presence (v0.2.1)
 
-- **Inteligente** (padrão): a barra do topo se recolhe para um rosto de 86 × 60 no canto inferior, acima da barra de tarefas, durante atividade contínua (aprox. 1,2 s) ou ao se aproximar da região das abas. Se o cursor se aproxima do rosto, ele troca entre canto inferior direito e esquerdo, com intervalo mínimo de 600 ms. O rosto não captura cliques. Volta ao topo após cerca de 3 s de inatividade e 650 ms de área livre.
-- **Discreto**: barra no topo até o cursor se aproximar; então vai para o canto livre e retorna após a área ficar livre. **Sempre visível** mantém a barra compacta. Todos recolhem o painel quando perde foco.
-- Para abrir durante o modo de canto, use **Ctrl + Alt + N** (ou Ctrl + Alt + Shift + N se o primeiro estiver ocupado) ou o ícone roxo da bandeja. A opção Ocultar até chamar continua disponível. Se não houver atalho nem bandeja, o modo Sempre visível é forçado para preservar o acesso.
-- Usa coordenadas de cursor e tempo de inatividade do Windows, sem capturar teclas, imagens ou títulos de janelas. Não detecta especificamente jogos ou vídeo em tela cheia. Timers seguem ativos enquanto o processo estiver aberto; sair do aplicativo encerra timers em memória.
-- Mantém as expressões, olhos, brincadeiras espontâneas, comandos locais e ajustes de linguagem do Spotify da atualização anterior. Sem dependências novas; lockfile e workflow permanecem iguais. Testes unitários simulam geometria, política, foco, troca de canto, recuperação e passagem de cliques. A validação nativa no Windows continua necessária.
+- **Inteligente** (padrão): o NEXO permanece clicável no topo da área de trabalho. O movimento do mouse e a inatividade não controlam mais a visibilidade. Quando a janela ativa de outro programa sobrepõe a região da ilha, ele se oculta; volta quando o desktop ou uma região livre permanece disponível por aproximadamente 450 ms, sem roubar foco. Se a janela ativa não sobrepõe a ilha, ela pode continuar visível.
+- **Discreto**: usa um canto livre se a janela ativa cobrir a ilha; se ambos os cantos estiverem ocupados, oculta. A troca de canto só ocorre nesse contexto. **Sempre visível** mantém a ilha no topo. Todos recolhem o painel quando perde foco.
+- Para abrir durante a ocultação, use Ctrl + Alt + N (ou Ctrl + Alt + Shift + N se o primeiro estiver ocupado) ou o ícone roxo da bandeja. A opção Ocultar até chamar continua disponível. Se não houver atalho nem bandeja, o modo Sempre visível é forçado para preservar o acesso.
+- A detecção usa um único processo auxiliar local do PowerShell/Win32, consultando a categoria da janela ativa e suas coordenadas a cada 250 ms. Não lê títulos, conteúdo das janelas, teclas ou imagens, não grava histórico e não envia informações pela internet. A classificação é geométrica: não interpreta o conteúdo da tela nem detecta todas as sobreposições de janelas em segundo plano. Se o auxiliar não funcionar, mantenha o acesso por atalho/bandeja ou use Sempre visível. O movimento do cursor continua sendo usado somente para olhar do robô e, no modo Discreto, para evitar um canto ocupado pelo ponteiro.
+- Mantém Spotify, expressões, timers e Daily Island. Os testes de política e IPC simulam a janela ativa. O teste nativo do auxiliar e a verificação de foco, DPI e comportamento Win+D precisam ser executados no Windows. Não altera dependências, lockfile ou workflow.
+
+## Daily Island (revisão visual)
+
+Rotina compacta, sem cabeçalho ou rodapé permanente, com superfícies pretas e destaques roxos discretos. A janela varia de tamanho conforme a etapa. A navegação aparece ao passar o mouse ou ao focar os controles pelo teclado. A narração continua opcional e usa a voz do Windows. A previsão destaca cada horário e altera os efeitos de fundo conforme os dados do Open-Meteo; o mapa local é uma representação geográfica simplificada, não um mapa de ruas. As notícias são manchetes reais do RSS, com links para a fonte. O Spotify consulta a sessão de mídia existente e não começa playlists automaticamente. Nenhuma dependência nova.
+
+Validação: testes unitários e prévia Chromium com IPC/dados simulados; animação nativa da janela, voz e fontes reais dependem de validação no Windows.

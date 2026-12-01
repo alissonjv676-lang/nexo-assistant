@@ -25,7 +25,7 @@ function previewPlay(play){if(busy)return;$('expression-large').dataset.mood='id
 $('test-ball').onclick=()=>previewPlay('ball');$('test-fly').onclick=()=>previewPlay('fly');
 function eyeReference(){const r=art.getBoundingClientRect();const scale=Math.min(r.width/138,r.height/90);return {x:r.left+(r.width-138*scale)/2+55*scale,y:r.top+(r.height-90*scale)/2+48*scale};}
 async function followCursor(){try{if(!dailyMode&&presenceVisible&&!document.hidden&&(tracking||idlePlay)){const trackRequested=tracking,idleRequested=idlePlay;const g=await window.nexo.gaze({track:trackRequested,idle:idleRequested,...eyeReference()});if(!presenceVisible||trackRequested!==tracking||idleRequested!==idlePlay)return;const auto=idleBehavior(g.idleSeconds,{enabled:idlePlay,busy,manual:!!moodName,reducedMotion:reduceMotion.matches});autoMood=auto.mood;autoPlay=auto.play;paintMood();const target=gazeTarget(effectiveMood(),effectivePlay(),tracking?g:{x:0,y:0});currentGaze.x+=(target.x-currentGaze.x)*.55;currentGaze.y+=(target.y-currentGaze.y)*.55;drawGaze(currentGaze.x,currentGaze.y);}else{autoMood='idle';autoPlay='none';if(!tracking){currentGaze={x:0,y:0};drawGaze(0,0);}paintMood();}}catch{/* tracking is optional; never interfere with assistant functions */}finally{setTimeout(followCursor,!presenceVisible?900:tracking?100:idlePlay?500:1000);}}
-const presenceDescriptions={smart:'Durante o trabalho, vira um robozinho no canto inferior. Se o mouse se aproxima, muda de lado. Volta ao topo após cerca de 3 segundos de pausa.',discreet:'Fica no topo até o mouse se aproximar da barra; então vai para um canto livre. O painel se recolhe ao perder foco.',always:'Recolhe o painel ao clicar fora, mas mantém a barra compacta sempre visível.'};
+const presenceDescriptions={smart:'Fica no topo no desktop. Se a janela ativa cobrir a região do NEXO, ele se oculta até a região ficar livre. Não foge do mouse no desktop.',discreet:'Se uma janela ativa cobrir o topo, usa um canto livre quando disponível. Se não houver espaço, se oculta.',always:'Recolhe o painel ao clicar fora, mas mantém a barra compacta sempre visível.'};
 function describePresence(){const mode=$('presence-mode').value;$('presence-description').textContent=presenceDescriptions[mode]||'';}
 function applyPresence(state){
   if(!state||!Number.isFinite(state.revision)||state.revision<presenceRevision)return;
@@ -35,7 +35,7 @@ function applyPresence(state){
   const key=state.shortcut?state.shortcut.split('+').join(' + '):'Bandeja do Windows';
   $('presence-shortcut').textContent=state.canHide?key:'Indisponível';$('hide-presence').disabled=!state.canHide;
   for(const option of $('presence-mode').options)option.disabled=!state.canHide&&option.value!=='always';
-  $('toggle').title=state.shortcut?'Chame o NEXO com '+key+(state.mode==='always'?'':' · No canto, use o atalho'):'Abrir ou recolher NEXO';
+  $('toggle').title=state.shortcut?'Chame o NEXO com '+key+(state.mode==='always'?'':' · Se oculto, use o atalho'):'Abrir ou recolher NEXO';
   if(state.warning)$('presence-feedback').textContent=state.warning;
   else $('presence-feedback').textContent=state.trayAvailable?'Você também pode abrir pelo ícone roxo perto do relógio do Windows.':'Use o atalho acima para chamar o NEXO.';
   if(!presenceVisible){autoMood='idle';autoPlay='none';paintMood();}

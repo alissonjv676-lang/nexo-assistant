@@ -34,7 +34,8 @@
       "daily-ui.js",
       "daily-layout.js",
       "daily-voice.js",
-      "daily-map.js"
+      "daily-map.js",
+      "foreground.js"
     ],
     "win": {
       "target": "nsis"

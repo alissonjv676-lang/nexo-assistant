@@ -9,34 +9,32 @@ function nearBounds(p,b,pad=30){return !!(p&&b&&Number.isFinite(p.x)&&Number.isF
 function pointerZones(p,b){return {near:nearBounds(p,b,36),activation:!!(p&&b&&p.x>=b.x+b.width-45&&p.x<=b.x+b.width&&p.y>=b.y+b.height-18&&p.y<=b.y+b.height+18)};}
 const opposite=s=>s==='left'?'right':'left';
 function chooseCorner(a,p,preferred='right'){const other=opposite(preferred);return nearBounds(p,cornerBounds(a,preferred),38)&&!nearBounds(p,cornerBounds(a,other),38)?other:preferred;}
+function overlaps(a,b,pad=0){return !!(a&&b&&a.x<b.x+b.width+pad&&a.x+a.width>b.x-pad&&a.y<b.y+b.height+pad&&a.y+a.height>b.y-pad);}
 function createPolicy(){
-  let activeSince=null,clearSince=null,graceUntil=0,lastSwitch=-Infinity;
-  function reset(now,grace=0){activeSince=null;clearSince=null;graceUntil=now+grace;lastSwitch=-Infinity;}
-  function decide({now,mode,placement='top',expanded,focused,locked,manualHidden,idleSeconds,cursor,workArea}){
-    if(locked||manualHidden){activeSince=null;clearSince=null;return 'hidden';}
-    if(expanded||focused)return placement;
-    if(!validMode(mode)||mode==='always')return 'top';
-    const {near,activation}=pointerZones(cursor,compactBounds(workArea));
-    const active=Number.isFinite(idleSeconds)&&idleSeconds<=1;
-    if(active){if(activeSince===null)activeSince=now;}else activeSince=null;
-    if(placement==='top'){
-      clearSince=null;
-      if((near&&!activation)||(mode==='smart'&&activeSince!==null&&now-activeSince>=WORK_MS&&now>=graceUntil&&!activation)){
-        lastSwitch=now;return chooseCorner(workArea,cursor);
-      }
-      return 'top';
+  let clearSince=null,lastSwitch=-Infinity;
+  function reset(){clearSince=null;lastSwitch=-Infinity;}
+  function decide({now,mode,placement='top',expanded,focused,locked,manualHidden,cursor,workArea,foreground}){
+    if(locked||manualHidden){reset();return 'hidden';}
+    if(expanded||focused){clearSince=null;return placement;}
+    if(!validMode(mode)||mode==='always'){reset();return 'top';}
+    const kind=foreground?.kind;
+    if(kind==='unknown'||!kind){clearSince=null;return placement==='hidden'?'hidden':'top';}
+    const obstructs=kind==='app'&&overlaps(compactBounds(workArea),foreground.bounds,4);
+    if(!obstructs){
+      if(placement==='top'){clearSince=null;return 'top';}
+      if(clearSince===null)clearSince=now;
+      if(now-clearSince<450)return placement;
+      clearSince=null;return 'top';
     }
-    if(placement==='hidden'){clearSince=null;return near||(mode==='smart'&&active)?chooseCorner(workArea,cursor):'top';}
-    const current=placement==='left'?'left':'right';
-    if(nearBounds(cursor,cornerBounds(workArea,current),30)&&now-lastSwitch>=SWITCH_MS&&!nearBounds(cursor,cornerBounds(workArea,opposite(current)),38)){
-      lastSwitch=now;clearSince=null;return opposite(current);
-    }
-    const mayReturn=!near&&(mode==='discreet'||(Number.isFinite(idleSeconds)&&idleSeconds>=RETURN_IDLE_SECONDS));
-    if(!mayReturn){clearSince=null;return current;}
-    if(clearSince===null)clearSince=now;
-    if(now-clearSince<CLEAR_MS)return current;
-    clearSince=null;activeSince=null;return 'top';
+    clearSince=null;
+    if(mode==='smart')return 'hidden';
+    const candidates=['right','left'].filter(side=>!overlaps(cornerBounds(workArea,side),foreground.bounds,4));
+    if(!candidates.length)return 'hidden';
+    const current=candidates.includes(placement)?placement:candidates[0];
+    const alternate=opposite(current);
+    if(candidates.includes(alternate)&&nearBounds(cursor,cornerBounds(workArea,current),30)&&now-lastSwitch>=SWITCH_MS){lastSwitch=now;return alternate;}
+    return current;
   }
   return {reset,decide};
 }
-module.exports={MODES,validMode,compactBounds,cornerBounds,nearBounds,pointerZones,chooseCorner,createPolicy,POLL_MS,WORK_MS,RETURN_IDLE_SECONDS,CLEAR_MS,SWITCH_MS};
+module.exports={MODES,validMode,compactBounds,cornerBounds,nearBounds,pointerZones,chooseCorner,overlaps,createPolicy,POLL_MS,WORK_MS,RETURN_IDLE_SECONDS,CLEAR_MS,SWITCH_MS};
