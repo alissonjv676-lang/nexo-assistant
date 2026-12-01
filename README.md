@@ -1,3 +1,41 @@
+# Atualização Daily Island — Mapa, clima e voz neural (v0.2.1)
+
+Esta atualização incremental parte do pacote Context Presence. Mantenha `package-lock.json` e o workflow atuais. A localização agora é uma etapa independente, com aproximação geográfica animada e marcador. Ela aparece mesmo com a apresentação automática desativada, permanece por pelo menos 4,8 s em modo automático e aguarda a narração, quando ligada. A cidade é a configurada pelo usuário, não a localização GPS. Se a consulta falhar, somente a cidade padrão Criciúma dispõe de coordenadas aproximadas locais; outras cidades exibem coordenadas indisponíveis. O mapa Natural Earth continua simplificado, não serve para navegação. A previsão usa o indicador `is_day` do Open-Meteo e ícones SVG/CSS com sol, nuvens, chuva, trovoadas, neve ou lua. O ícone principal e a temperatura acompanham o horário selecionado. A voz continua opcional e a rotina pode ser pausada.
+
+## Voz feminina: Fola e Dii
+
+Em Configurações > Voz do NEXO, selecione Dii (local, padrão), Fola Assistente pessoal, Fola Mordomo ou Windows. Depois abra Minha rotina e ative Voz. A voz está disponível na rotina diária; não há reconhecimento de fala nem narração geral do chat neste pacote.
+
+Fola é experimental e usa `gemini-3.8-flash-tts` com `voiceName=Fola` e dois estilos de interpretação. Reutiliza a chave Gemini já protegida pelo Windows, independentemente do provedor de chat. Use apenas um projeto Gemini sem faturamento. O NEXO não consegue verificar o plano nem impedir cobrança caso o projeto seja pago. Consulte https://ai.google.dev/gemini-api/docs/pricing. O serviço pode recusar a chave gratuita ou a voz. A configuração de voz em nuvem é opcional; os textos da saudação, cidade, clima e notícias são enviados ao Google, que pode usar dados da camada gratuita para melhorar seus produtos. As tarefas e a faixa do Spotify permanecem locais. Nenhuma credencial aparece no renderer. O áudio é reproduzido em memória, sem salvar gravações em disco. Não há envio da amostra WAV do usuário.
+
+Se a API falhar, o NEXO tenta Dii e depois a voz portuguesa do Windows (preferência feminina pt-BR). Há timeout de 20 segundos para síntese na nuvem, pausa de cinco minutos após falha e limite de 20 solicitações por dia UTC por processo (reiniciar reinicia o contador; não representa garantia de franquia). Sem retry automático. Trocar de cena, pausar ou fechar cancela o pedido e a reprodução. A voz local é usada sem chamadas ao Gemini quando escolhida. O modelo Piper é carregado a cada fala e pode levar alguns segundos.
+
+### Instalar a voz Dii uma única vez (opcional)
+
+Instale Python 3.12 x64 de https://www.python.org/downloads/ com o launcher `py`, se ainda não o tiver. Abra PowerShell normal, sem administrador. Execute:
+
+```powershell
+$dir = Join-Path $env:LOCALAPPDATA 'NEXO-Voice'
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+py -3.12 -m venv "$dir\venv"
+& "$dir\venv\Scripts\python.exe" -m pip install piper-tts==1.8.0
+```
+
+Baixe os dois arquivos originais da voz, sem baixar o checkpoint de treinamento:
+
+- https://huggingface.co/Phoonnx/pipertts_pt-BR_dii/resolve/main/dii_pt-BR.onnx
+- https://huggingface.co/Phoonnx/pipertts_pt-BR_dii/resolve/main/dii_pt-BR.onnx.json
+
+Salve ambos, com os nomes originais, em `%LOCALAPPDATA%\NEXO-Voice` (digite esse caminho na barra do Explorador). Não envie essa pasta ou o modelo ao GitHub. Reinicie o NEXO. Modelo de aproximadamente 63,5 MB, dependências Python adicionais. Compatibilidade da voz com Piper e reprodução real ainda precisam de validação no Windows.
+
+Dii: TigreGotico Lda / Phoonnx (https://huggingface.co/Phoonnx/pipertts_pt-BR_dii), CC BY-NC-ND 4.0, uso pessoal não comercial, sem derivados. Motor Piper atual: https://github.com/OHF-Voice/piper1-gpl (GPL-3.0-or-later; instalação separada). O repositório original rhasspy/piper foi arquivado. O pacote não distribui Piper nem a voz Dii. Não utilizar a voz para atividades comerciais sem autorização do titular.
+
+### Testes e limitações
+
+117 testes aprovados, 2 ignorados por exigirem Windows, 0 falhas. Testes incluem requisição Gemini simulada, formato WAV/PCM, tratamento de quota, fallback, cancelamento e etapas privadas. A correção de mapa e clima foi preservada da atualização anterior. O build, a interface das novas configurações, o áudio real no Windows, o acesso Fola na conta gratuita e a compatibilidade Dii/Piper precisam de validação. Nenhuma dependência npm foi alterada. O patch antigo v0.3.0 do Claude não foi aplicado. Hermes Agent é referência futura de memória e automação, não uma dependência deste pacote.
+
+---
+
 # NEXO Daily Island + Context Presence (v0.2.1)
 
 Pacote cumulativo: inclui a presença contextual, os comandos naturais do Spotify e a rotina Daily Island. Sem novas dependências npm. Mantenha o package-lock.json e o workflow atuais. O rodapé identifica Context Presence.

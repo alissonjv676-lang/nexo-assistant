@@ -5,7 +5,8 @@ const {createForegroundMonitor}=require('./foreground');
 const foregroundMonitor=createForegroundMonitor({convert:b=>screen.screenToDipRect(null,b)});
 const {dailyBounds,interpolateBounds,validScene}=require('./daily-layout');
 const {createDailyVoice}=require('./daily-voice');
-const dailyVoice=createDailyVoice();
+const dailyVoice=createDailyVoice({getGeminiKey:async()=>{const s=await serial(settings);if(!s.keys.gemini||!safeStorage.isEncryptionAvailable())return null;try{return safeStorage.decryptString(Buffer.from(s.keys.gemini,'base64'));}catch{return null;}}});
+let currentDailyScene='';
 const daily=createDailyService({openExternal:url=>shell.openExternal(url)});
 const media=createMediaController({openExternal:url=>shell.openExternal(url)});
 let win,presence;let storeQueue=Promise.resolve();let aiBusy=false;
@@ -14,14 +15,14 @@ let dailyResizeTimer=null;
 function cancelDailyResize(){if(dailyResizeTimer!==null)clearInterval(dailyResizeTimer);dailyResizeTimer=null;}
 function resize(expanded,presentation='panel'){cancelDailyResize();const {x,y,width,height}=screen.getDisplayMatching(win.getBounds()).workArea;const full=expanded&&presentation!=='daily';const w=Math.min(width-12,full?940:320);const h=Math.min(height-8,full?620:60);win.setBounds({x:Math.round(x+(width-w)/2),y,width:w,height:h});}
 const dailyActive=()=>!!presence&&!!win&&!win.isDestroyed()&&presence.snapshot().expanded&&presence.snapshot().presentation==='daily'&&win.isVisible();
-function animateDaily(scene,reducedMotion){if(!validScene(scene)||typeof reducedMotion!=='boolean')throw Error('Etapa inválida.');if(!dailyActive())return false;cancelDailyResize();const from=win.getBounds(),target=dailyBounds(screen.getDisplayMatching(from).workArea,scene);if(reducedMotion){win.setBounds(target);return true;}const start=Date.now();dailyResizeTimer=setInterval(()=>{if(!dailyActive()){cancelDailyResize();return;}const t=Math.min(1,(Date.now()-start)/270);try{win.setBounds(interpolateBounds(from,target,t));}catch{cancelDailyResize();return;}if(t>=1)cancelDailyResize();},16);return true;}
+function animateDaily(scene,reducedMotion){if(!validScene(scene)||typeof reducedMotion!=='boolean')throw Error('Etapa inválida.');if(!dailyActive())return false;currentDailyScene=scene;cancelDailyResize();const from=win.getBounds(),target=dailyBounds(screen.getDisplayMatching(from).workArea,scene);if(reducedMotion){win.setBounds(target);return true;}const start=Date.now();dailyResizeTimer=setInterval(()=>{if(!dailyActive()){cancelDailyResize();return;}const t=Math.min(1,(Date.now()-start)/270);try{win.setBounds(interpolateBounds(from,target,t));}catch{cancelDailyResize();return;}if(t>=1)cancelDailyResize();},16);return true;}
 async function create(){
   session.defaultSession.setPermissionRequestHandler((_wc,_permission,cb)=>cb(false));session.defaultSession.setPermissionCheckHandler(()=>false);
   let initialMode='smart';try{initialMode=(await serial(()=>read('presence'))).mode;}catch{}
   win=new BrowserWindow({width:320,height:60,show:false,frame:false,transparent:true,resizable:false,alwaysOnTop:true,backgroundColor:'#00000000',webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
   resize(false);
-  presence=createDesktopPresence({win,screen,powerMonitor,globalShortcut,Tray,Menu,nativeImage,app,resize,initialMode,foreground:()=>foregroundMonitor.sample(),foregroundUnavailable:()=>foregroundMonitor.unavailable(),saveMode:mode=>serial(()=>write('presence',{mode})),onState:state=>{if(!state.expanded||state.presentation!=='daily'||!state.visible){cancelDailyResize();dailyVoice.stop();}if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('presence:state',state);}});
+  presence=createDesktopPresence({win,screen,powerMonitor,globalShortcut,Tray,Menu,nativeImage,app,resize,initialMode,foreground:()=>foregroundMonitor.sample(),foregroundUnavailable:()=>foregroundMonitor.unavailable(),saveMode:mode=>serial(()=>write('presence',{mode})),onState:state=>{if(!state.expanded||state.presentation!=='daily'||!state.visible){cancelDailyResize();currentDailyScene='';dailyVoice.stop();}if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('presence:state',state);}});
   await win.loadFile('index.html');foregroundMonitor.start();presence.start();
 }
 function trusted(e){if(!win||e.sender!==win.webContents||e.senderFrame!==win.webContents.mainFrame)throw Error('Origem invalida');}
@@ -44,7 +45,7 @@ handle('pc:info',async()=>{const sample=()=>os.cpus().reduce((a,c)=>({idle:a.idl
 handle('site:open',async name=>{if(typeof name!=='string'||!Object.hasOwn(sites,name))throw Error('Site não autorizado.');await shell.openExternal(sites[name]);});
 handle('daily:open',()=>presence.openDaily());
 handle('daily:layout',(scene,reducedMotion)=>animateDaily(scene,reducedMotion));
-handle('daily:voice',text=>{if(!dailyActive())return {status:'cancelled'};return dailyVoice.speak(text);});
+handle('daily:voice',(text,mode)=>{if(!dailyActive())return {status:'cancelled'};return dailyVoice.speak(text,{mode,stage:currentDailyScene});});
 handle('daily:voice-stop',()=>dailyVoice.stop());
 handle('daily:weather',city=>daily.weather(city));
 handle('daily:news',()=>daily.news());
