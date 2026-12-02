@@ -1,10 +1,12 @@
-const {app,BrowserWindow,ipcMain,screen,Notification,safeStorage,shell,session,powerMonitor,globalShortcut,Tray,Menu,nativeImage}=require('electron');
+const {app,BrowserWindow,ipcMain,screen,Notification,safeStorage,shell,session,powerMonitor,globalShortcut,Tray,Menu,nativeImage,clipboard,dialog}=require('electron');
 const path=require('node:path');const os=require('node:os');const {MODELS,validModel}=require('./ai');const {createStore}=require('./storage');const {gazeVector}=require('./robot');const {compactBounds}=require('./presence');const {createMediaController}=require('./media');const {createDesktopPresence}=require('./desktop-presence');
 const {createDailyService}=require('./daily');
 const {createForegroundMonitor}=require('./foreground');
 const foregroundMonitor=createForegroundMonitor({convert:b=>screen.screenToDipRect(null,b)});
 const {dailyBounds,interpolateBounds,validScene}=require('./daily-layout');
 const {createDailyVoice}=require('./daily-voice');
+const {createCore,parseLrc}=require('./core-plus');const {createWindowsTools}=require('./windows-tools');const nativeTools=createWindowsTools();let widgetWin=null,coreTimer=null,coreBusy=false,dictationBusy=false,dictationShortcut='';
+const notifyLocal=label=>{if(Notification.isSupported())new Notification({title:'NEXO',body:String(label).slice(0,180)}).show();};
 const dailyVoice=createDailyVoice();
 let currentDailyScene='';
 const daily=createDailyService({openExternal:url=>shell.openExternal(url),backupEnabled:true});
@@ -19,11 +21,15 @@ function animateDaily(scene,reducedMotion){if(!validScene(scene)||typeof reduced
 async function create(){
   session.defaultSession.setPermissionRequestHandler((_wc,_permission,cb)=>cb(false));session.defaultSession.setPermissionCheckHandler(()=>false);
   let initialMode='smart';try{initialMode=(await serial(()=>read('presence'))).mode;}catch{}
-  win=new BrowserWindow({width:290,height:40,show:false,frame:false,transparent:true,resizable:false,alwaysOnTop:true,backgroundColor:'#00000000',webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});
+  win=new BrowserWindow({width:290,height:40,show:false,frame:false,transparent:true,resizable:false,alwaysOnTop:true,backgroundColor:'#00000000',webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:true}});
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
   resize(false);
   presence=createDesktopPresence({win,screen,powerMonitor,globalShortcut,Tray,Menu,nativeImage,app,resize,initialMode,foreground:()=>foregroundMonitor.sample(),foregroundUnavailable:()=>foregroundMonitor.unavailable(),saveMode:mode=>serial(()=>write('presence',{mode})),onState:state=>{if(!state.expanded||state.presentation!=='daily'||!state.visible){cancelDailyResize();currentDailyScene='';dailyVoice.stop();}if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('presence:state',state);}});
   await win.loadFile('index.html');foregroundMonitor.start();presence.start();
+  const initial=await core.snapshot(); if(initial.desktopWidget)await showWidgets(true).catch(e=>console.warn('Widgets:',e.message));
+  powerMonitor.on('lock-screen',()=>{nativeTools.stop();if(widgetWin&&!widgetWin.isDestroyed())widgetWin.hide();});powerMonitor.on('unlock-screen',()=>{if(widgetWin&&!widgetWin.isDestroyed())widgetWin.showInactive();});
+  coreTimer=setInterval(runCoreTick,1000);runCoreTick();
+  try{if(globalShortcut.register('Control+Alt+D',()=>startDictation(true).catch(e=>notifyLocal(e.message))))dictationShortcut='Ctrl + Alt + D';}catch{}
 }
 function trusted(e){if(!win||e.sender!==win.webContents||e.senderFrame!==win.webContents.mainFrame)throw Error('Origem invalida');}
 function handle(name,fn){ipcMain.handle(name,(e,...args)=>{trusted(e);return fn(...args);});}
@@ -48,7 +54,7 @@ handle('daily:layout',(scene,reducedMotion)=>animateDaily(scene,reducedMotion));
 handle('daily:voice',(text,mode)=>{if(!dailyActive())return {status:'cancelled'};return dailyVoice.speak(text,{mode:mode==='windows'?'windows':'local',stage:currentDailyScene});});
 handle('daily:voice-stop',()=>dailyVoice.stop());
 handle('daily:location',city=>daily.location(city));
-handle('daily:weather',city=>daily.weather(city));
+let widgetCity='Criciúma, Santa Catarina';handle('daily:weather',async city=>{const r=await daily.weather(city);widgetCity=r.city||city;return r;});
 handle('daily:news',()=>daily.news());
 handle('daily:article',url=>daily.openNews(url));
 handle('daily:source',key=>daily.source(key));
@@ -58,4 +64,21 @@ handle('media:search',query=>media.search(query));
 handle('ai:settings',()=>serial(async()=>publicSettings(await settings())));
 handle('ai:save',data=>serial(async()=>{if(!data||data.provider!=='local')throw Error('Provedor inválido.');const s=await settings();for(const p of Object.keys(MODELS)){if(!validModel(data.models?.[p])||(p==='gemini'&&data.models[p].includes('/')))throw Error('Nome de modelo inválido.');s.models[p]=data.models[p];if(data.remove?.[p]===true)delete s.keys[p];const key=data.keys?.[p];if(key!==undefined&&key!==''){if(typeof key!=='string'||key.length>512||/\s/.test(key))throw Error('Chave inválida.');if(!safeStorage.isEncryptionAvailable())throw Error('Proteção de chaves indisponível neste computador.');s.keys[p]=safeStorage.encryptString(key).toString('base64');}}s.provider=data.provider;if(s.provider!=='local'&&!s.keys[s.provider])throw Error('Cadastre uma chave para o provedor escolhido.');await write('ai-settings',s);recoveryWarnings.delete('ai-settings');return publicSettings(s);}));
 handle('ai:ask',()=>{throw Error('A inteligência artificial está desativada nesta versão do NEXO Core.');});
-if(!app.requestSingleInstanceLock()){app.quit();}else{app.on('second-instance',()=>{if(presence)presence.open();});app.whenReady().then(create).catch(e=>{console.error('Falha ao iniciar NEXO:',e.message);app.quit();});app.on('will-quit',()=>{cancelDailyResize();dailyVoice.stop();foregroundMonitor.stop();presence?.dispose();});app.on('window-all-closed',()=>app.quit());}
+
+const core=createCore({read:()=>read('core-plus'),write:s=>write('core-plus',s),notify:notifyLocal,runDaily:()=>{if(presence)presence.openDaily();}});
+function sendCore(state,expired=[]){if(win&&!win.isDestroyed())win.webContents.send('core:state',{state,expired});if(widgetWin&&!widgetWin.isDestroyed())widgetWin.webContents.send('widget:state',widgetState(state));}
+function widgetState(s){return {widgets:s.widgets,timers:s.timers.map(t=>({end:t.end,kind:t.kind})),todayEvents:s.events.filter(e=>e.date===require('./core-plus').localDay(new Date())).length};}
+async function runCoreTick(){if(coreBusy)return;coreBusy=true;try{const r=await core.tick();if(r.changed)sendCore(r.state,r.expired||[]);}catch(e){console.warn('Core tick',e.message);}finally{coreBusy=false;}}
+async function showWidgets(enabled){if(!enabled){if(widgetWin&&!widgetWin.isDestroyed())widgetWin.close();widgetWin=null;return;}if(widgetWin&&!widgetWin.isDestroyed())return;const a=screen.getPrimaryDisplay().workArea;widgetWin=new BrowserWindow({width:260,height:Math.min(420,a.height),x:a.x+Math.max(0,a.width-276),y:a.y+Math.max(0,a.height-440),show:false,frame:false,resizable:false,skipTaskbar:true,focusable:false,transparent:true,alwaysOnTop:false,webPreferences:{preload:path.join(__dirname,'widgets-preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});widgetWin.webContents.setWindowOpenHandler(()=>({action:'deny'}));widgetWin.webContents.on('will-navigate',e=>e.preventDefault());widgetWin.setIgnoreMouseEvents(true);widgetWin.on('closed',()=>{widgetWin=null;});await widgetWin.loadFile('widgets.html');widgetWin.showInactive();}
+async function startDictation(copy){if(dictationBusy)throw Error('Ditado em andamento.');dictationBusy=true;try{if(copy)notifyLocal('Ditado iniciado. Fale em português e faça uma pausa para concluir.');const r=await nativeTools.dictate();if(copy){if(r.status==='ok'&&r.text){clipboard.writeText(r.text);notifyLocal('Ditado copiado. Pressione Ctrl + V no campo desejado.');}else notifyLocal(r.status==='no_recognizer'?'Instale um reconhecedor de fala pt-BR compatível com System.Speech.':'Não consegui reconhecer a fala.');}return r;}finally{dictationBusy=false;}}
+handle('core:snapshot',async()=>({state:await core.snapshot(),dictationShortcut}));
+handle('core:change',async(op,p)=>{const r=await core.change(op,p);if(op==='desktopWidget')await showWidgets(r.state.desktopWidget);sendCore(r.state);return r;});
+handle('native:volume',(op,n=0)=>nativeTools.volume(op,n));
+let batteryCache=null,batteryAt=0;async function battery(){if(batteryCache&&Date.now()-batteryAt<60000)return batteryCache;const r=await nativeTools.battery();batteryCache={...r,onBattery:powerMonitor.isOnBatteryPower()};batteryAt=Date.now();return batteryCache;}
+handle('native:battery',battery);
+handle('native:dictate',()=>startDictation(false));handle('native:dictate-stop',()=>nativeTools.stop());handle('native:copy',s=>{clipboard.writeText(checkText(s,5000));return true;});
+handle('media:lyrics',async()=>{const selected=await dialog.showOpenDialog(win,{title:'Escolha uma letra LRC que você tem direito de usar',properties:['openFile'],filters:[{name:'Letras sincronizadas',extensions:['lrc']}]});if(selected.canceled)return null;const fs=require('node:fs/promises'),file=selected.filePaths[0];const info=await fs.stat(file);if(!info.isFile()||info.size>200000)throw Error('Arquivo LRC inválido ou muito grande.');return parseLrc(await fs.readFile(file,'utf8'));});
+function widgetTrust(e){if(!widgetWin||widgetWin.isDestroyed()||e.sender!==widgetWin.webContents||e.senderFrame!==widgetWin.webContents.mainFrame)throw Error('Origem inválida.');}
+ipcMain.handle('widget:snapshot',async e=>{widgetTrust(e);const s=await core.snapshot();return widgetState(s);});ipcMain.handle('widget:battery',e=>{widgetTrust(e);return battery();});ipcMain.handle('widget:weather',e=>{widgetTrust(e);return daily.weather(widgetCity);});ipcMain.handle('widget:tasks',async e=>{widgetTrust(e);return (await serial(()=>read('tasks'))).filter(t=>!t.done).length;});ipcMain.handle('widget:pc',e=>{widgetTrust(e);const total=os.totalmem();return {ram:Math.round(100*(1-os.freemem()/total))};});
+
+if(!app.requestSingleInstanceLock()){app.quit();}else{app.on('second-instance',()=>{if(presence)presence.open();});app.whenReady().then(create).catch(e=>{console.error('Falha ao iniciar NEXO:',e.message);app.quit();});app.on('will-quit',()=>{clearInterval(coreTimer);nativeTools.stop();if(dictationShortcut)globalShortcut.unregister('Control+Alt+D');cancelDailyResize();dailyVoice.stop();foregroundMonitor.stop();presence?.dispose();});app.on('window-all-closed',()=>app.quit());}

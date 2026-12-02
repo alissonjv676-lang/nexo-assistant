@@ -57,18 +57,20 @@ try {
         }
         Start-Sleep -Milliseconds 250
     }
-    $title=''; $artist=''; $album=''; $status='Unknown'; $controls=@{}
+    $title=''; $artist=''; $album=''; $status='Unknown'; $controls=@{}; $art=''; $artMime=''; $position=$null; $duration=$null
     try {
         $info = $session.GetPlaybackInfo()
         $status = [string]$info.PlaybackStatus
+        try { $t=$session.GetTimelineProperties(); $duration=[long]($t.EndTime-$t.StartTime).TotalMilliseconds; $position=[long]($t.Position-$t.StartTime).TotalMilliseconds; if($status -eq 'Playing'){ $position += [long]([DateTimeOffset]::UtcNow-$t.LastUpdatedTime).TotalMilliseconds }; if($duration -gt 0){$position=[Math]::Max(0,[Math]::Min($duration,$position))} } catch {}
         $c = $info.Controls
         $controls = @{play=[bool]$c.IsPlayEnabled; pause=[bool]$c.IsPauseEnabled; next=[bool]$c.IsNextEnabled; previous=[bool]$c.IsPreviousEnabled; toggle=[bool]$c.IsPlayPauseToggleEnabled}
     } catch {}
     try {
         $props = Await-Operation ($session.TryGetMediaPropertiesAsync()) $propertiesType
         $title=[string]$props.Title; $artist=[string]$props.Artist; $album=[string]$props.AlbumTitle
+        try { if($null -ne $props.Thumbnail){$streamType=[Windows.Storage.Streams.IRandomAccessStreamWithContentType,Windows.Storage.Streams,ContentType=WindowsRuntime];$stream=Await-Operation ($props.Thumbnail.OpenReadAsync()) $streamType; if($stream.Size -gt 0 -and $stream.Size -le 524288 -and $stream.ContentType -in @('image/png','image/jpeg')){ $net=[System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($stream);$mem=New-Object IO.MemoryStream; $net.CopyTo($mem);if($mem.Length -le 524288){$art=[Convert]::ToBase64String($mem.ToArray());$artMime=$stream.ContentType};$mem.Dispose();$net.Dispose() };$stream.Dispose()} } catch {}
     } catch {}
-    Write-Result @{connected=$true; accepted=$accepted; status=$status; title=$title; artist=$artist; album=$album; controls=$controls}
+    Write-Result @{connected=$true; accepted=$accepted; status=$status; title=$title; artist=$artist; album=$album; controls=$controls; art=$art; artMime=$artMime; position=$position; duration=$duration}
 } catch {
     Write-Result @{connected=$false; reason='unavailable'}
 }
@@ -82,7 +84,9 @@ function normalizeResult(raw,action){
   if(!raw||typeof raw!=='object'||typeof raw.connected!=='boolean')throw Error('Resposta inválida do controle de mídia.');
   if(!raw.connected){const reason=['not_found','ambiguous','unavailable'].includes(raw.reason)?raw.reason:'unavailable';return {connected:false,reason};}
   const accepted=typeof raw.accepted==='boolean'?raw.accepted:null;
-  return {connected:true,accepted,reason:raw.reason==='action_uncertain'||(action!=='status'&&accepted===null)?'action_uncertain':null,status:STATES.includes(raw.status)?raw.status:'Unknown',title:cleanString(raw.title),artist:cleanString(raw.artist),album:cleanString(raw.album),controls:Object.fromEntries(ACTIONS.filter(a=>a!=='status').map(a=>[a,raw.controls?.[a]===true]))};
+  const artwork=typeof raw.art==='string'&&raw.art.length<=700000&&/^[A-Za-z0-9+/]+={0,2}$/.test(raw.art)&&['image/png','image/jpeg'].includes(raw.artMime)?`data:${raw.artMime};base64,${raw.art}`:null;
+  const duration=Number.isFinite(raw.duration)&&raw.duration>0&&raw.duration<=86400000?raw.duration:null;const position=duration!==null&&Number.isFinite(raw.position)?Math.max(0,Math.min(duration,raw.position)):null;
+  return {connected:true,artwork,position,duration,accepted,reason:raw.reason==='action_uncertain'||(action!=='status'&&accepted===null)?'action_uncertain':null,status:STATES.includes(raw.status)?raw.status:'Unknown',title:cleanString(raw.title),artist:cleanString(raw.artist),album:cleanString(raw.album),controls:Object.fromEntries(ACTIONS.filter(a=>a!=='status').map(a=>[a,raw.controls?.[a]===true]))};
 }
 function runBridge(action,runner=execFile,platform=process.platform){
   const source=actionScript(action);
@@ -90,7 +94,7 @@ function runBridge(action,runner=execFile,platform=process.platform){
   const exe=path.win32.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
   const encoded=Buffer.from(source,'utf16le').toString('base64');
   return new Promise((resolve,reject)=>{
-    runner(exe,['-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',encoded],{windowsHide:true,timeout:14000,maxBuffer:65536,encoding:'utf8',shell:false},(err,stdout)=>{
+    runner(exe,['-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',encoded],{windowsHide:true,timeout:14000,maxBuffer:1048576,encoding:'utf8',shell:false},(err,stdout)=>{
       if(err)return reject(Error('Não consegui consultar o controle de mídia do Windows. Nenhum comando será repetido automaticamente.'));
       try{resolve(normalizeResult(JSON.parse(String(stdout).replace(/^\uFEFF/,'').trim()),action));}catch{reject(Error('O Windows não retornou uma resposta de mídia válida.'))}
     });

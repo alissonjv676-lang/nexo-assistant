@@ -1,0 +1,2 @@
+'use strict';
+const {contextBridge,ipcRenderer}=require('electron');contextBridge.exposeInMainWorld('widgets',{snapshot:()=>ipcRenderer.invoke('widget:snapshot'),battery:()=>ipcRenderer.invoke('widget:battery'),weather:()=>ipcRenderer.invoke('widget:weather'),tasks:()=>ipcRenderer.invoke('widget:tasks'),pc:()=>ipcRenderer.invoke('widget:pc'),onState:fn=>{if(typeof fn!=='function')throw TypeError('Callback inválido');const cb=(_e,s)=>fn(s);ipcRenderer.on('widget:state',cb);return ()=>ipcRenderer.removeListener('widget:state',cb);}});

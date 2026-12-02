@@ -1,6 +1,6 @@
 {
   "name": "nexo-assistant",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Assistente desktop local",
   "author": "NEXO",
   "main": "main.js",
@@ -35,7 +35,14 @@
       "daily-layout.js",
       "daily-voice.js",
       "daily-map.js",
-      "foreground.js"
+      "foreground.js",
+      "core-plus.js",
+      "windows-tools.js",
+      "core-plus-ui.js",
+      "widgets.html",
+      "widgets.js",
+      "widgets.css",
+      "widgets-preload.js"
     ],
     "win": {
       "target": "nsis"

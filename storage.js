@@ -25,13 +25,15 @@ function normalizeSettings(value) {
   if (Object.hasOwn(MODELS, value.provider) && out.keys[value.provider]) out.provider = value.provider;
   return out;
 }
+const core=require('./core-plus');
 const validators = {
+  'core-plus':core.normalize,
   'ai-settings': normalizeSettings,
   presence: v => isRecord(v) && validMode(v.mode) ? {mode:v.mode} : invalid(),
   notes: v => Array.isArray(v) && v.every(n => isRecord(n) && typeof n.text === 'string' && typeof n.date === 'string') ? v : invalid(),
   tasks: v => Array.isArray(v) && v.every(t => isRecord(t) && typeof t.id === 'string' && typeof t.text === 'string' && typeof t.done === 'boolean') ? v : invalid()
 };
-const initial = n => n === 'ai-settings' ? defaults() : n === 'presence' ? {mode:'smart'} : [];
+const initial = n => n === 'core-plus' ? core.defaults() : n === 'ai-settings' ? defaults() : n === 'presence' ? {mode:'smart'} : [];
 function forBackup(n, v) {
   // Backups of settings deliberately omit credentials, including encrypted ones.
   return n === 'ai-settings' ? { ...v, provider: 'local', keys: {} } : v;
