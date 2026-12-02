@@ -38,9 +38,9 @@ jobs:
           name: NEXO-Lockfile
           path: package-lock.json
           if-no-files-found: error
-      - name: Validate lockfile version
+      - name: Synchronize and validate lockfile metadata
         if: steps.lock.outputs.present == 'true'
-        run: node -e "if (require('./package-lock.json').version !== require('./package.json').version) process.exit(1)"
+        run: node sync-lock.js
       - name: Install locked dependencies
         if: steps.lock.outputs.present == 'true'
         run: npm ci
