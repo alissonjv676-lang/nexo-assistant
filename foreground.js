@@ -48,19 +48,25 @@ public static class NexoForeground {
 }
 '@
 $parent = [System.Diagnostics.Process]::GetProcessById($ownPid)
+$lastSample = ''; $lastEmit = [DateTime]::MinValue
 while (-not $parent.HasExited) {
-  [Console]::WriteLine([NexoForeground]::Sample([uint32]$ownPid))
-  Start-Sleep -Milliseconds 250
+  $sample = [NexoForeground]::Sample([uint32]$ownPid)
+  $stamp = [DateTime]::UtcNow
+  if ($sample -ne $lastSample -or ($stamp - $lastEmit).TotalMilliseconds -ge 850) {
+    [Console]::WriteLine($sample)
+    $lastSample = $sample; $lastEmit = $stamp
+  }
+  Start-Sleep -Milliseconds 140
 }
 `;
 function parseSample(line){try{const v=JSON.parse(line);if(['desktop','self','unknown'].includes(v.kind))return {kind:v.kind};const b=v.bounds;if(v.kind==='app'&&b&&['x','y','width','height'].every(k=>Number.isSafeInteger(b[k]))&&b.width>0&&b.height>0)return {kind:'app',bounds:{x:b.x,y:b.y,width:b.width,height:b.height}};}catch{}return UNKNOWN;}
-function createForegroundMonitor({platform=process.platform,launch=spawn,now=Date.now,convert=b=>b,pid=process.pid}={}){
+function createForegroundMonitor({platform=process.platform,launch=spawn,now=Date.now,convert=b=>b,pid=process.pid,onChange=()=>{}}={}){
  let child=null,latest=UNKNOWN,lastAt=-Infinity,buffer='',stopped=false,failed=false;
  function start(){if(platform!=='win32'||child||stopped)return;try{
   const exe=path.win32.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
   const script='$ownPid = '+Number(pid)+'\n'+SCRIPT;
   child=launch(exe,['-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from(script,'utf16le').toString('base64')],{windowsHide:true,stdio:['ignore','pipe','ignore'],shell:false});
-  child.stdout.setEncoding('utf8');child.stdout.on('data',chunk=>{if(stopped)return;buffer+=chunk;if(buffer.length>16384){buffer='';return;}let i;while((i=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,i).trim();buffer=buffer.slice(i+1);const v=parseSample(line);if(v.kind!=='unknown'){latest=v;lastAt=now();}}});
+  child.stdout.setEncoding('utf8');child.stdout.on('data',chunk=>{if(stopped)return;buffer+=chunk;if(buffer.length>16384){buffer='';return;}let i;while((i=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,i).trim();buffer=buffer.slice(i+1);const v=parseSample(line);if(v.kind!=='unknown'){const changed=JSON.stringify(v)!==JSON.stringify(latest);latest=v;lastAt=now();if(changed)try{onChange(v);}catch{}}}});
   child.on('error',()=>{failed=true;});child.on('exit',()=>{if(!stopped)failed=true;child=null;});
  }catch{failed=true;}}
  function sample(){if(failed||now()-lastAt>2000)return UNKNOWN;if(latest.kind!=='app')return latest;try{return {kind:'app',bounds:convert(latest.bounds)};}catch{return UNKNOWN;}}

@@ -1,0 +1,913 @@
+NEXO v0.5.0 - testes executados em Linux
+
+> nexo-assistant@0.5.0 test
+> node --test
+
+TAP version 13
+# Subtest: groq text
+ok 1 - groq text
+  ---
+  duration_ms: 3.230112
+  type: 'test'
+  ...
+# Subtest: gemini text
+ok 2 - gemini text
+  ---
+  duration_ms: 1.960416
+  type: 'test'
+  ...
+# Subtest: groq proposes only
+ok 3 - groq proposes only
+  ---
+  duration_ms: 5.282466
+  type: 'test'
+  ...
+# Subtest: gemini proposes only
+ok 4 - gemini proposes only
+  ---
+  duration_ms: 1.631282
+  type: 'test'
+  ...
+# Subtest: unknown tool refused
+ok 5 - unknown tool refused
+  ---
+  duration_ms: 0.929658
+  type: 'test'
+  ...
+# Subtest: rate limit sanitized
+ok 6 - rate limit sanitized
+  ---
+  duration_ms: 0.313095
+  type: 'test'
+  ...
+# Subtest: invalid model refused
+ok 7 - invalid model refused
+  ---
+  duration_ms: 0.170959
+  type: 'test'
+  ...
+# Subtest: history bounded
+ok 8 - history bounded
+  ---
+  duration_ms: 0.141915
+  type: 'test'
+  ...
+# Subtest: gemini low thinking on supported default only
+ok 9 - gemini low thinking on supported default only
+  ---
+  duration_ms: 0.494626
+  type: 'test'
+  ...
+# Subtest: gemini max tokens cannot trigger tool
+ok 10 - gemini max tokens cannot trigger tool
+  ---
+  duration_ms: 0.555516
+  type: 'test'
+  ...
+# Subtest: gemini blocked request
+ok 11 - gemini blocked request
+  ---
+  duration_ms: 0.482567
+  type: 'test'
+  ...
+# Subtest: groq max tokens
+ok 12 - groq max tokens
+  ---
+  duration_ms: 0.222303
+  type: 'test'
+  ...
+# Subtest: retry-after reported, no automatic retry
+ok 13 - retry-after reported, no automatic retry
+  ---
+  duration_ms: 0.380412
+  type: 'test'
+  ...
+# Subtest: proposal must match allowed command in main-side adapter
+ok 14 - proposal must match allowed command in main-side adapter
+  ---
+  duration_ms: 1.717684
+  type: 'test'
+  ...
+# Subtest: legacy Spotify opening proposal still allowed only after confirmation
+ok 15 - legacy Spotify opening proposal still allowed only after confirmation
+  ---
+  duration_ms: 0.350696
+  type: 'test'
+  ...
+# Subtest: AI cannot propose newly added Spotify transport commands
+ok 16 - AI cannot propose newly added Spotify transport commands
+  ---
+  duration_ms: 0.482403
+  type: 'test'
+  ...
+# Subtest: timer
+ok 17 - timer
+  ---
+  duration_ms: 7.138251
+  type: 'test'
+  ...
+# Subtest: limites
+ok 18 - limites
+  ---
+  duration_ms: 1.707718
+  type: 'test'
+  ...
+# Subtest: nota
+ok 19 - nota
+  ---
+  duration_ms: 0.652099
+  type: 'test'
+  ...
+# Subtest: comando desconhecido
+ok 20 - comando desconhecido
+  ---
+  duration_ms: 0.526672
+  type: 'test'
+  ...
+# Subtest: hora
+ok 21 - hora
+  ---
+  duration_ms: 0.567236
+  type: 'test'
+  ...
+# Subtest: lembrete
+ok 22 - lembrete
+  ---
+  duration_ms: 0.22674
+  type: 'test'
+  ...
+# Subtest: tarefa
+ok 23 - tarefa
+  ---
+  duration_ms: 0.591883
+  type: 'test'
+  ...
+# Subtest: pc
+ok 24 - pc
+  ---
+  duration_ms: 0.272982
+  type: 'test'
+  ...
+# Subtest: site permitido
+ok 25 - site permitido
+  ---
+  duration_ms: 0.596949
+  type: 'test'
+  ...
+# Subtest: site arbitrario bloqueado
+ok 26 - site arbitrario bloqueado
+  ---
+  duration_ms: 1.177319
+  type: 'test'
+  ...
+# Subtest: timer abbreviated minutes
+ok 27 - timer abbreviated minutes
+  ---
+  duration_ms: 0.333191
+  type: 'test'
+  ...
+# Subtest: note removes que
+ok 28 - note removes que
+  ---
+  duration_ms: 0.350027
+  type: 'test'
+  ...
+# Subtest: natural reminder daqui a
+ok 29 - natural reminder daqui a
+  ---
+  duration_ms: 0.170817
+  type: 'test'
+  ...
+# Subtest: São Paulo clock works offline
+ok 30 - São Paulo clock works offline
+  ---
+  duration_ms: 0.497058
+  type: 'test'
+  ...
+# Subtest: other cities not guessed
+ok 31 - other cities not guessed
+  ---
+  duration_ms: 0.251995
+  type: 'test'
+  ...
+# Subtest: media commands use local parser
+ok 32 - media commands use local parser
+  ---
+  duration_ms: 0.569891
+  type: 'test'
+  ...
+# Subtest: search preserves accents and only opens search
+ok 33 - search preserves accents and only opens search
+  ---
+  duration_ms: 0.350157
+  type: 'test'
+  ...
+# Subtest: non-music search remains unknown
+ok 34 - non-music search remains unknown
+  ---
+  duration_ms: 0.342371
+  type: 'test'
+  ...
+# Subtest: too-long music search rejected
+ok 35 - too-long music search rejected
+  ---
+  duration_ms: 0.195855
+  type: 'test'
+  ...
+# Subtest: informal current track questions route to Spotify locally
+ok 36 - informal current track questions route to Spotify locally
+  ---
+  duration_ms: 0.285297
+  type: 'test'
+  ...
+# Subtest: informal media controls route locally before AI
+ok 37 - informal media controls route locally before AI
+  ---
+  duration_ms: 0.448111
+  type: 'test'
+  ...
+# Subtest: does not treat music advice or negations as actions
+ok 38 - does not treat music advice or negations as actions
+  ---
+  duration_ms: 0.266985
+  type: 'test'
+  ...
+# Subtest: conversational search keeps original artist spelling
+ok 39 - conversational search keeps original artist spelling
+  ---
+  duration_ms: 0.157898
+  type: 'test'
+  ...
+# Subtest: weather questions are local
+ok 40 - weather questions are local
+  ---
+  duration_ms: 0.259031
+  type: 'test'
+  ...
+# Subtest: lock sync changes only version and validates dependencies
+ok 41 - lock sync changes only version and validates dependencies
+  ---
+  duration_ms: 3.269337
+  type: 'test'
+  ...
+# Subtest: persistent timers survive a fresh service and notify once
+ok 42 - persistent timers survive a fresh service and notify once
+  ---
+  duration_ms: 1.989412
+  type: 'test'
+  ...
+# Subtest: focus singleton and cancel
+ok 43 - focus singleton and cancel
+  ---
+  duration_ms: 0.475164
+  type: 'test'
+  ...
+# Subtest: automation once per day, explicit allowlist
+ok 44 - automation once per day, explicit allowlist
+  ---
+  duration_ms: 1.176394
+  type: 'test'
+  ...
+# Subtest: calendar validates dates and memory persists explicit content
+ok 45 - calendar validates dates and memory persists explicit content
+  ---
+  duration_ms: 1.432672
+  type: 'test'
+  ...
+# Subtest: history off by default, records only metadata, opt out and erase
+ok 46 - history off by default, records only metadata, opt out and erase
+  ---
+  duration_ms: 1.518894
+  type: 'test'
+  ...
+# Subtest: widgets are constrained to known types
+ok 47 - widgets are constrained to known types
+  ---
+  duration_ms: 0.467151
+  type: 'test'
+  ...
+# Subtest: LRC parser orders lines, supports multiple timestamps and offset
+ok 48 - LRC parser orders lines, supports multiple timestamps and offset
+  ---
+  duration_ms: 0.740816
+  type: 'test'
+  ...
+# Subtest: native volume validated, no arbitrary script
+ok 49 - native volume validated, no arbitrary script
+  ---
+  duration_ms: 0.804439
+  type: 'test'
+  ...
+# Subtest: dictation reports missing recognizer without fake transcript
+ok 50 - dictation reports missing recognizer without fake transcript
+  ---
+  duration_ms: 0.554977
+  type: 'test'
+  ...
+# Subtest: local Portuguese volume and battery commands
+ok 51 - local Portuguese volume and battery commands
+  ---
+  duration_ms: 1.701549
+  type: 'test'
+  ...
+# Subtest: Windows native scripts parse without executing devices
+ok 52 - Windows native scripts parse without executing devices # SKIP
+  ---
+  duration_ms: 0.069451
+  type: 'test'
+  ...
+# Subtest: daily scene shapes are different and pinned to top center
+ok 53 - daily scene shapes are different and pinned to top center
+  ---
+  duration_ms: 3.122945
+  type: 'test'
+  ...
+# Subtest: small work areas clamp native Daily window bounds
+ok 54 - small work areas clamp native Daily window bounds
+  ---
+  duration_ms: 0.206039
+  type: 'test'
+  ...
+# Subtest: only named scenes may request native window resizing
+ok 55 - only named scenes may request native window resizing
+  ---
+  duration_ms: 0.501737
+  type: 'test'
+  ...
+# Subtest: animation stays bounded and reaches the requested rectangle
+ok 56 - animation stays bounded and reaches the requested rectangle
+  ---
+  duration_ms: 0.47645
+  type: 'test'
+  ...
+# Subtest: city marker uses the same bounded geographic projection as the bundled map
+ok 57 - city marker uses the same bounded geographic projection as the bundled map
+  ---
+  duration_ms: 1.671131
+  type: 'test'
+  ...
+# Subtest: locator contains animated geographic zoom and marker; reduced motion suppresses zoom
+ok 58 - locator contains animated geographic zoom and marker; reduced motion suppresses zoom
+  ---
+  duration_ms: 1.403077
+  type: 'test'
+  ...
+# Subtest: local narration accepts bounded plain text only
+ok 59 - local narration accepts bounded plain text only
+  ---
+  duration_ms: 1.830213
+  type: 'test'
+  ...
+# Subtest: narration never injects text into executable arguments or script
+ok 60 - narration never injects text into executable arguments or script
+  ---
+  duration_ms: 2.05305
+  type: 'test'
+  ...
+# Subtest: changing scenes or closing cancels active speech without affecting new request
+ok 61 - changing scenes or closing cancels active speech without affecting new request
+  ---
+  duration_ms: 2.341284
+  type: 'test'
+  ...
+# Subtest: no local voice, errors and non-Windows platforms are reported honestly
+ok 62 - no local voice, errors and non-Windows platforms are reported honestly
+  ---
+  duration_ms: 0.554704
+  type: 'test'
+  ...
+# Subtest: optional Piper uses only fixed executable and model paths, narration over stdin
+ok 63 - optional Piper uses only fixed executable and model paths, narration over stdin
+  ---
+  duration_ms: 0.489484
+  type: 'test'
+  ...
+# Subtest: Piper missing model uses Windows voice
+ok 64 - Piper missing model uses Windows voice
+  ---
+  duration_ms: 0.357192
+  type: 'test'
+  ...
+# Subtest: Fola uses bounded single-speaker request, key in header and PCM wrapping
+ok 65 - Fola uses bounded single-speaker request, key in header and PCM wrapping
+  ---
+  duration_ms: 39.04724
+  type: 'test'
+  ...
+# Subtest: invalid audio and incomplete responses are rejected
+ok 66 - invalid audio and incomplete responses are rejected
+  ---
+  duration_ms: 0.774305
+  type: 'test'
+  ...
+# Subtest: cloud disabled by default and private stages never call API
+ok 67 - cloud disabled by default and private stages never call API
+  ---
+  duration_ms: 2.003038
+  type: 'test'
+  ...
+# Subtest: successful cloud audio is played over stdin and reports Fola
+ok 68 - successful cloud audio is played over stdin and reports Fola
+  ---
+  duration_ms: 24.529848
+  type: 'test'
+  ...
+# Subtest: quota failure falls back to Dii without retry and suppresses repeated cloud requests
+ok 69 - quota failure falls back to Dii without retry and suppresses repeated cloud requests
+  ---
+  duration_ms: 2.774683
+  type: 'test'
+  ...
+# Subtest: Dii failure falls back to Windows
+ok 70 - Dii failure falls back to Windows
+  ---
+  duration_ms: 1.528523
+  type: 'test'
+  ...
+# Subtest: cancellation during cloud synthesis never triggers playback or fallback
+ok 71 - cancellation during cloud synthesis never triggers playback or fallback
+  ---
+  duration_ms: 4.618079
+  type: 'test'
+  ...
+# Subtest: daily requests are recognized locally, without hijacking plain greeting or other commands
+ok 72 - daily requests are recognized locally, without hijacking plain greeting or other commands
+  ---
+  duration_ms: 8.6894
+  type: 'test'
+  ...
+# Subtest: city query allows accents and state but rejects URLs and shell syntax
+ok 73 - city query allows accents and state but rejects URLs and shell syntax
+  ---
+  duration_ms: 1.809929
+  type: 'test'
+  ...
+# Subtest: geocoding selects exact city in Brazil and requires disambiguation
+ok 74 - geocoding selects exact city in Brazil and requires disambiguation
+  ---
+  duration_ms: 0.887176
+  type: 'test'
+  ...
+# Subtest: forecast formats actual hours, skips earlier hours and invalid data
+ok 75 - forecast formats actual hours, skips earlier hours and invalid data
+  ---
+  duration_ms: 0.610803
+  type: 'test'
+  ...
+# Subtest: news parser uses actual headline and publication time, deduplicates and blocks unsafe links
+ok 76 - news parser uses actual headline and publication time, deduplicates and blocks unsafe links
+  ---
+  duration_ms: 2.846804
+  type: 'test'
+  ...
+# Subtest: weather uses fixed endpoints, sends city only and caches for ten minutes
+ok 77 - weather uses fixed endpoints, sends city only and caches for ten minutes
+  ---
+  duration_ms: 31.124937
+  type: 'test'
+  ...
+# Subtest: news only opens links explicitly returned by the fixed trusted feed
+ok 78 - news only opens links explicitly returned by the fixed trusted feed
+  ---
+  duration_ms: 2.111404
+  type: 'test'
+  ...
+# Subtest: offline and invalid data return an error, not fictitious weather or news
+ok 79 - offline and invalid data return an error, not fictitious weather or news
+  ---
+  duration_ms: 652.740715
+  type: 'test'
+  ...
+# Subtest: concurrent requests coalesce without repeating fetches
+ok 80 - concurrent requests coalesce without repeating fetches
+  ---
+  duration_ms: 12.629105
+  type: 'test'
+  ...
+# Subtest: daily flow receives genuine hourly weather labels and approximate city coordinates
+ok 81 - daily flow receives genuine hourly weather labels and approximate city coordinates
+  ---
+  duration_ms: 0.489004
+  type: 'test'
+  ...
+# Subtest: RSS descriptions are short plain text and optional
+ok 82 - RSS descriptions are short plain text and optional
+  ---
+  duration_ms: 0.34383
+  type: 'test'
+  ...
+# Subtest: day and night weather indicators come from the provider, not the PC clock
+ok 83 - day and night weather indicators come from the provider, not the PC clock
+  ---
+  duration_ms: 0.228002
+  type: 'test'
+  ...
+# Subtest: default city map is independent of forecast outage
+ok 84 - default city map is independent of forecast outage
+  ---
+  duration_ms: 0.504194
+  type: 'test'
+  ...
+# Subtest: transient 503 is retried once, then valid weather is returned
+ok 85 - transient 503 is retried once, then valid weather is returned
+  ---
+  duration_ms: 0.582991
+  type: 'test'
+  ...
+# Subtest: cache fallback is explicitly stale, bounded and never changes timestamp
+ok 86 - cache fallback is explicitly stale, bounded and never changes timestamp
+  ---
+  duration_ms: 0.892931
+  type: 'test'
+  ...
+# Subtest: rate limits are not retried automatically
+ok 87 - rate limits are not retried automatically
+  ---
+  duration_ms: 0.275566
+  type: 'test'
+  ...
+# Subtest: other cities geocode independently and reuse coordinates for forecast
+ok 88 - other cities geocode independently and reuse coordinates for forecast
+  ---
+  duration_ms: 1.43011
+  type: 'test'
+  ...
+# Subtest: backup forecast translates genuine MET data without inventing rain probability or observations
+ok 89 - backup forecast translates genuine MET data without inventing rain probability or observations
+  ---
+  duration_ms: 18.288668
+  type: 'test'
+  ...
+# Subtest: native presence stays on desktop, hides for app, returns without stealing focus and recovers by shortcut
+ok 90 - native presence stays on desktop, hides for app, returns without stealing focus and recovers by shortcut
+  ---
+  duration_ms: 4.917395
+  type: 'test'
+  ...
+# Subtest: blur automatically hides panel for overlapping app while keeping tray active
+ok 91 - blur automatically hides panel for overlapping app while keeping tray active
+  ---
+  duration_ms: 163.749695
+  type: 'test'
+  ...
+# Subtest: tray-only recovery works when shortcut is already reserved
+ok 92 - tray-only recovery works when shortcut is already reserved
+  ---
+  duration_ms: 1.516845
+  type: 'test'
+  ...
+# Subtest: no recovery path disables auto-hide and rejects hidden modes
+ok 93 - no recovery path disables auto-hide and rejects hidden modes
+  ---
+  duration_ms: 2.308074
+  type: 'test'
+  ...
+# Subtest: change mode persists and emits current preference, lock/unlock does not reopen expanded panel
+ok 94 - change mode persists and emits current preference, lock/unlock does not reopen expanded panel
+  ---
+  duration_ms: 3.676489
+  type: 'test'
+  ...
+# Subtest: IPC-facing mode and expansion reject malformed values
+ok 95 - IPC-facing mode and expansion reject malformed values
+  ---
+  duration_ms: 1.21104
+  type: 'test'
+  ...
+# Subtest: shortcut recovers hidden NEXO even during continuous work
+ok 96 - shortcut recovers hidden NEXO even during continuous work
+  ---
+  duration_ms: 0.702763
+  type: 'test'
+  ...
+# Subtest: daily uses independent presentation, dashboard restores full mode and collapse clears daily
+ok 97 - daily uses independent presentation, dashboard restores full mode and collapse clears daily
+  ---
+  duration_ms: 0.552711
+  type: 'test'
+  ...
+# Subtest: explicit daily presentation survives focus loss, but still closes on explicit request or lock
+ok 98 - explicit daily presentation survives focus loss, but still closes on explicit request or lock
+  ---
+  duration_ms: 161.585289
+  type: 'test'
+  ...
+# Subtest: modal export dialog does not collapse the panel
+ok 99 - modal export dialog does not collapse the panel
+  ---
+  duration_ms: 160.854584
+  type: 'test'
+  ...
+# Subtest: foreground parser accepts only a category and valid bounds
+ok 100 - foreground parser accepts only a category and valid bounds
+  ---
+  duration_ms: 2.005559
+  type: 'test'
+  ...
+# Subtest: single helper handles partial lines, conversion, stale data and cleanup
+ok 101 - single helper handles partial lines, conversion, stale data and cleanup
+  ---
+  duration_ms: 0.67052
+  type: 'test'
+  ...
+# Subtest: helper does not spawn on other platforms
+ok 102 - helper does not spawn on other platforms
+  ---
+  duration_ms: 0.131681
+  type: 'test'
+  ...
+# Subtest: Windows native helper compiles and emits a valid sample
+ok 103 - Windows native helper compiles and emits a valid sample # SKIP
+  ---
+  duration_ms: 0.271258
+  type: 'test'
+  ...
+# Subtest: foreground changes notify policy only once per distinct sample
+ok 104 - foreground changes notify policy only once per distinct sample
+  ---
+  duration_ms: 0.481001
+  type: 'test'
+  ...
+# Subtest: action allowlist rejects command injection
+ok 105 - action allowlist rejects command injection
+  ---
+  duration_ms: 2.345935
+  type: 'test'
+  ...
+# Subtest: bridge runs fixed script without shell or policy bypass
+ok 106 - bridge runs fixed script without shell or policy bypass
+  ---
+  duration_ms: 1.304353
+  type: 'test'
+  ...
+# Subtest: no Spotify session remains disconnected, never generic player
+ok 107 - no Spotify session remains disconnected, never generic player
+  ---
+  duration_ms: 2.1395
+  type: 'test'
+  ...
+# Subtest: failed and uncertain actions not converted into success
+ok 108 - failed and uncertain actions not converted into success
+  ---
+  duration_ms: 0.261547
+  type: 'test'
+  ...
+# Subtest: normalize untrusted player metadata and control flags
+ok 109 - normalize untrusted player metadata and control flags
+  ---
+  duration_ms: 0.277234
+  type: 'test'
+  ...
+# Subtest: bridge malformed response rejected
+ok 110 - bridge malformed response rejected
+  ---
+  duration_ms: 0.59866
+  type: 'test'
+  ...
+# Subtest: bridge failures do not retry
+ok 111 - bridge failures do not retry
+  ---
+  duration_ms: 0.495858
+  type: 'test'
+  ...
+# Subtest: non-Windows refuses actual control
+ok 112 - non-Windows refuses actual control
+  ---
+  duration_ms: 0.216437
+  type: 'test'
+  ...
+# Subtest: search fixed host and URL-encoded input
+ok 113 - search fixed host and URL-encoded input
+  ---
+  duration_ms: 0.72641
+  type: 'test'
+  ...
+# Subtest: open tries Spotify protocol then known web URL
+ok 114 - open tries Spotify protocol then known web URL
+  ---
+  duration_ms: 1.83833
+  type: 'test'
+  ...
+# Subtest: bridge serialized and rate limited
+ok 115 - bridge serialized and rate limited
+  ---
+  duration_ms: 0.786554
+  type: 'test'
+  ...
+# Subtest: Windows PowerShell bridge parses without executing actions
+ok 116 - Windows PowerShell bridge parses without executing actions # SKIP
+  ---
+  duration_ms: 0.237065
+  type: 'test'
+  ...
+# Subtest: memory migrates legacy preference and preserves ID and content
+ok 117 - memory migrates legacy preference and preserves ID and content
+  ---
+  duration_ms: 4.096133
+  type: 'test'
+  ...
+# Subtest: memory validation bounds fields and rejects invalid input
+ok 118 - memory validation bounds fields and rejects invalid input
+  ---
+  duration_ms: 0.804086
+  type: 'test'
+  ...
+# Subtest: memory search folds accents, searches tags and filters categories
+ok 119 - memory search folds accents, searches tags and filters categories
+  ---
+  duration_ms: 0.534632
+  type: 'test'
+  ...
+# Subtest: graph deduplicates symmetric links, discards dangling and self references and caps nodes
+ok 120 - graph deduplicates symmetric links, discards dangling and self references and caps nodes
+  ---
+  duration_ms: 2.080056
+  type: 'test'
+  ...
+# Subtest: Markdown export uses safe filenames and wiki links, not user-controlled paths
+ok 121 - Markdown export uses safe filenames and wiki links, not user-controlled paths
+  ---
+  duration_ms: 0.889425
+  type: 'test'
+  ...
+# Subtest: local persistent memory supports edits, relation validation and deletion cleanup
+ok 122 - local persistent memory supports edits, relation validation and deletion cleanup
+  ---
+  duration_ms: 3.179709
+  type: 'test'
+  ...
+# Subtest: local memory phrases are explicit, preserve original text and do not execute deletion
+ok 123 - local memory phrases are explicit, preserve original text and do not execute deletion
+  ---
+  duration_ms: 7.567757
+  type: 'test'
+  ...
+# Subtest: desktop never retreats from mouse or typing
+ok 124 - desktop never retreats from mouse or typing
+  ---
+  duration_ms: 1.314988
+  type: 'test'
+  ...
+# Subtest: maximized app hides the robot, regardless of idle time
+ok 125 - maximized app hides the robot, regardless of idle time
+  ---
+  duration_ms: 0.19516
+  type: 'test'
+  ...
+# Subtest: desktop return waits for stable free region
+ok 126 - desktop return waits for stable free region
+  ---
+  duration_ms: 0.272895
+  type: 'test'
+  ...
+# Subtest: small nonoverlapping app and other display do not hide
+ok 127 - small nonoverlapping app and other display do not hide
+  ---
+  duration_ms: 0.192722
+  type: 'test'
+  ...
+# Subtest: discreet uses only a free corner, hides if both overlap
+ok 128 - discreet uses only a free corner, hides if both overlap
+  ---
+  duration_ms: 0.541619
+  type: 'test'
+  ...
+# Subtest: return interrupted by app does not reappear
+ok 129 - return interrupted by app does not reappear
+  ---
+  duration_ms: 0.254463
+  type: 'test'
+  ...
+# Subtest: explicit open and lock override foreground
+ok 130 - explicit open and lock override foreground
+  ---
+  duration_ms: 0.199331
+  type: 'test'
+  ...
+# Subtest: always mode bypasses context; unknown does not cause fleeing
+ok 131 - always mode bypasses context; unknown does not cause fleeing
+  ---
+  duration_ms: 0.195085
+  type: 'test'
+  ...
+# Subtest: offset displays and bounds
+ok 132 - offset displays and bounds
+  ---
+  duration_ms: 1.733871
+  type: 'test'
+  ...
+# Subtest: self and unknown foreground do not jump from a discreet corner
+ok 133 - self and unknown foreground do not jump from a discreet corner
+  ---
+  duration_ms: 0.669555
+  type: 'test'
+  ...
+# Subtest: 13 unique expressions
+ok 134 - 13 unique expressions
+  ---
+  duration_ms: 1.485496
+  type: 'test'
+  ...
+# Subtest: gaze follows global cursor in all quadrants
+ok 135 - gaze follows global cursor in all quadrants
+  ---
+  duration_ms: 3.589824
+  type: 'test'
+  ...
+# Subtest: gaze dampens near center and invalid inputs
+ok 136 - gaze dampens near center and invalid inputs
+  ---
+  duration_ms: 0.200541
+  type: 'test'
+  ...
+# Subtest: eyes remain inside visor; expressive shapes stay centered
+ok 137 - eyes remain inside visor; expressive shapes stay centered
+  ---
+  duration_ms: 0.21987
+  type: 'test'
+  ...
+# Subtest: idle plays ball then fly, rests between and sleeps at 180s
+ok 138 - idle plays ball then fly, rests between and sleeps at 180s
+  ---
+  duration_ms: 1.389714
+  type: 'test'
+  ...
+# Subtest: active tasks and previews are not interrupted
+ok 139 - active tasks and previews are not interrupted
+  ---
+  duration_ms: 0.829115
+  type: 'test'
+  ...
+# Subtest: reduced motion disables idle play
+ok 140 - reduced motion disables idle play
+  ---
+  duration_ms: 1.892577
+  type: 'test'
+  ...
+# Subtest: play props direct gaze
+ok 141 - play props direct gaze
+  ---
+  duration_ms: 0.156272
+  type: 'test'
+  ...
+# Subtest: local conversation reactions
+ok 142 - local conversation reactions
+  ---
+  duration_ms: 0.973624
+  type: 'test'
+  ...
+# Subtest: legacy settings migrate and preserve valid encrypted value
+ok 143 - legacy settings migrate and preserve valid encrypted value
+  ---
+  duration_ms: 17.192417
+  type: 'test'
+  ...
+# Subtest: missing fields normalized
+ok 144 - missing fields normalized
+  ---
+  duration_ms: 0.395404
+  type: 'test'
+  ...
+# Subtest: corrupt notes restored from backup
+ok 145 - corrupt notes restored from backup
+  ---
+  duration_ms: 9.853223
+  type: 'test'
+  ...
+# Subtest: corrupt tasks without backup are quarantined
+ok 146 - corrupt tasks without backup are quarantined
+  ---
+  duration_ms: 4.562503
+  type: 'test'
+  ...
+# Subtest: future schema is never modified
+ok 147 - future schema is never modified
+  ---
+  duration_ms: 3.133881
+  type: 'test'
+  ...
+# Subtest: invalid shape rejected on write
+ok 148 - invalid shape rejected on write
+  ---
+  duration_ms: 2.043331
+  type: 'test'
+  ...
+# Subtest: settings recovery does not restore old credentials
+ok 149 - settings recovery does not restore old credentials
+  ---
+  duration_ms: 9.323291
+  type: 'test'
+  ...
+1..149
+# tests 149
+# suites 0
+# pass 146
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 988.254116
+
+Interface Chromium simulada: PASS: memory CRUD/search/graph, avatar expression, daily progressive weather, 503 -> music; JS errors: []
+
+Teste de interface em tempo acelerado; não valida Windows real, APIs reais nem CSP nativa.

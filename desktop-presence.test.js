@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test');const assert=require('node:assert/strict');const {EventEmitter}=require('node:events');const {createDesktopPresence}=require('./desktop-presence');
-function fixture({mode='smart',shortcutAvailable=true,trayAvailable=true,locked=false}={}){
+function fixture({mode='smart',shortcutAvailable=true,trayAvailable=true,locked=false,keepOpen=()=>false}={}){
   const calls=[],states=[],saved=[];let time=0,idle=0,cursor={x:10,y:400},callback,foreground={kind:'desktop'};
   class FakeWindow extends EventEmitter{
     constructor(){super();this.visible=false;this.focused=false;this.ignoreMouse=false;this.bounds={x:800,y:0,width:320,height:60};}
@@ -19,7 +19,7 @@ function fixture({mode='smart',shortcutAvailable=true,trayAvailable=true,locked=
   class FakeTray extends EventEmitter{constructor(){super();if(!trayAvailable)throw Error('tray unavailable');FakeTray.instance=this;}setContextMenu(menu){this.menu=menu;}setToolTip(){}destroy(){calls.push('tray.destroy');}}
   const win=new FakeWindow();const powerMonitor=new EventEmitter();powerMonitor.getSystemIdleTime=()=>idle;powerMonitor.getSystemIdleState=()=>locked?'locked':'active';
   const globalShortcut={register:(name,fn)=>{calls.push('register:'+name);if(!shortcutAvailable)return false;callback=fn;return true;},unregister:name=>calls.push('unregister:'+name)};
-  const controller=createDesktopPresence({win,screen:{getDisplayMatching:()=>({workArea:{x:0,y:0,width:1920,height:1040}}),getCursorScreenPoint:()=>cursor},powerMonitor,globalShortcut,Tray:FakeTray,Menu:{buildFromTemplate:t=>t},nativeImage:{createFromDataURL:s=>({isEmpty:()=>!s.startsWith('data:image/png;base64,')})},app:{quit:()=>calls.push('quit')},resize:v=>{calls.push('resize:'+v);win.bounds=v?{x:490,y:0,width:940,height:620}:{x:800,y:0,width:320,height:60};},initialMode:mode,foreground:()=>foreground,saveMode:async v=>saved.push(v),onState:s=>states.push(s),now:()=>time});
+  const controller=createDesktopPresence({win,screen:{getDisplayMatching:()=>({workArea:{x:0,y:0,width:1920,height:1040}}),getCursorScreenPoint:()=>cursor},powerMonitor,globalShortcut,Tray:FakeTray,Menu:{buildFromTemplate:t=>t},nativeImage:{createFromDataURL:s=>({isEmpty:()=>!s.startsWith('data:image/png;base64,')})},app:{quit:()=>calls.push('quit')},resize:v=>{calls.push('resize:'+v);win.bounds=v?{x:490,y:0,width:940,height:620}:{x:800,y:0,width:320,height:60};},initialMode:mode,foreground:()=>foreground,keepOpen,saveMode:async v=>saved.push(v),onState:s=>states.push(s),now:()=>time});
   return {controller,win,powerMonitor,calls,states,saved,step:(t,i=idle,p=cursor,fg=foreground)=>{time=t;idle=i;cursor=p;foreground=fg;controller.tick();},shortcut:()=>callback?.(),tray:()=>FakeTray.instance};
 }
 const appForeground={kind:'app',bounds:{x:0,y:0,width:1920,height:1040}},desktop={kind:'desktop'};
@@ -34,3 +34,5 @@ test('shortcut recovers hidden NEXO even during continuous work',t=>{const f=fix
 test('daily uses independent presentation, dashboard restores full mode and collapse clears daily',t=>{const f=fixture();t.after(()=>f.controller.dispose());const c=f.controller;c.start();c.openDaily();assert.equal(c.snapshot().expanded,true);assert.equal(c.snapshot().presentation,'daily');assert.equal(f.win.isFocused(),true);c.setExpanded(true);assert.equal(c.snapshot().presentation,'panel');c.openDaily();c.setExpanded(false);assert.equal(c.snapshot().presentation,'panel');assert.equal(c.snapshot().expanded,false);assert.equal(c.snapshot().visible,true);assert.equal(c.snapshot().placement,'top');});
 
 test('explicit daily presentation survives focus loss, but still closes on explicit request or lock',async t=>{const f=fixture();t.after(()=>f.controller.dispose());const c=f.controller;c.start();c.openDaily();f.win.focused=false;f.win.emit('blur');await new Promise(r=>setTimeout(r,160));assert.equal(c.snapshot().presentation,'daily');assert.equal(c.snapshot().visible,true);c.setExpanded(false);assert.equal(c.snapshot().expanded,false);c.openDaily();f.powerMonitor.emit('lock-screen');assert.equal(c.snapshot().expanded,false);assert.equal(c.snapshot().visible,false);});
+
+test('modal export dialog does not collapse the panel',async t=>{const f=fixture({keepOpen:()=>true});t.after(()=>f.controller.dispose());f.controller.start();f.controller.open();f.win.focused=false;f.win.emit('blur');await new Promise(r=>setTimeout(r,160));assert.equal(f.controller.snapshot().expanded,true);assert.equal(f.controller.snapshot().visible,true);});

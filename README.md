@@ -1,16 +1,28 @@
-# NEXO Core Plus 0.4.0
+# NEXO Living Memory 0.5.0
 
-Atualização cumulativa para Windows, baseada no Core 0.3.0. Não é necessário instalar as versões intermediárias. A IA generativa e a narração do Daily permanecem desligadas. Não há novas dependências npm.
+Atualização consolidada para a versão 0.4.0 que compilou no GitHub Actions #17. Windows, Electron, modo local. Sem novas dependências npm.
 
-## Instalação pelo GitHub (IMPORTANTE)
+## Instalação
 
-1. Faça backup do repositório por Code > Download ZIP. Extraia este pacote.
-2. Abra `.github/workflows/windows.yml` no GitHub, clique no lápis e substitua todo o conteúdo pelo arquivo `windows.yml` da pasta `.github/workflows` deste pacote. Faça o commit. Uma compilação intermediária pode falhar porque `sync-lock.js` ainda não foi enviado.
-3. Envie todos os arquivos da RAIZ do pacote pelo botão Add file > Upload files (não arraste a pasta externa nem o arquivo ZIP). Mantenha o `package-lock.json` que já está no GitHub. Confirme o commit `Release NEXO Core Plus v0.4.0`. A pasta `.github` é tratada no passo anterior.
-4. Em Actions, abra a compilação correspondente ao último commit. O workflow sincroniza SOMENTE os dois campos de versão do lockfile na cópia do build, após verificar que as declarações de dependências coincidem. Continua usando `npm ci`; se as dependências divergirem, falha de forma explícita. O lockfile original no repositório permanece como estava. Para sincronizá-lo também na raiz, execute `node sync-lock.js` em uma cópia local do repositório e envie o lockfile modificado. Não é obrigatório para este workflow.
-5. Se o build ficar verde, baixe o artefato `NEXO-Windows-x64`, feche o NEXO em execução e instale o EXE. Não é preciso desinstalar; o identificador do aplicativo foi preservado. Não instale builds de origem desconhecida. O instalador não possui assinatura comercial.
+1. Antes de atualizar, faça backup do código pelo GitHub (Code > Download ZIP). Se o Claude Code tiver feito mudanças locais não publicadas, faça merge dessas mudanças antes de substituir os arquivos.
+2. Extraia o ZIP da versão 0.5.0 e envie todos os arquivos contidos nele diretamente para a raiz do repositório, substituindo os homônimos. Este é um patch cumulativo sobre a versão 0.4.0, não um repositório autônomo. Mantenha todos os outros arquivos.
+3. Não substitua `.github/workflows/windows.yml`, `sync-lock.js`, `package-lock.json` nem `media.test.js` (o último já contém a correção Windows validada no build #17). O workflow 0.4 sincroniza a versão do lockfile no build e verifica as dependências, antes de `npm ci`. Se estiver compilando localmente, execute `node sync-lock.js` antes de `npm ci`. As dependências continuam idênticas. Não desative os testes.
+4. Commit: `Release NEXO Living Memory v0.5.0`. Em Actions, verifique que Test, Build installer e Upload installer ficaram verdes. Baixe NEXO-Windows-x64, feche o aplicativo antigo e execute o instalador. O appId foi preservado.
 
-## Recursos
+## Novidades 0.5.0
+
+- Identidade preta predominante, detalhes em azul/ciano/violeta; personagem vetorial original, sem imagens pesadas. 13 expressões, olhar global, reação de curiosidade à aproximação, alegria ao voltar ao desktop, expressões contextuais e animações suspensas quando oculto. Painel de início com atalhos para a rotina e memória. Mantida a estrutura de navegação existente, não é uma reprodução pixel a pixel do mockup.
+- Daily: velocidade Natural por padrão, Mais rápida e Relaxada em Configurações. Preparação 2,7 s, relógio 5 s, mapa com varredura 3 s + confirmação 1,1 s; cada card climático aparece em 0,6 s, destaque por 1,8 s, chance de chuva por 3 s. Tempos multiplicados pelo fator de velocidade (0,8/1/1,35). A transição usa uma ilha nativa única e crossfade de conteúdo; mapa preservado entre localização e clima. Nenhuma dependência da voz. Previsão atual fixa no cabeçalho. Tarefas aparecem progressivamente. O tempo total varia conforme as notícias, tarefas, clima e conexão; cerca de 50–60 s até Spotify no ritmo Natural com dados completos.
+- Presença: deduplicação das amostras de janela ativa, notificação de mudanças relevantes ao processo principal, polling de segurança a cada 200 ms, menor frequência de chamadas redundantes e cursor consultado na política de presença somente no modo Discreto. O auxiliar nativo ainda usa amostragem a cada 140 ms, com heartbeat. Não implementa SetWinEventHook. A janela não fecha ao perder o foco para o seletor de arquivos do NEXO. Redimensionamento da rotina em até cerca de 30 atualizações/s, com deduplicação. Os ganhos reais precisam ser medidos no Windows.
+- Memória: migração dos registros anteriores preservando IDs, títulos e valores; categorias, tags, pesquisa sem acentos, edição, exclusão confirmada e relações explícitas. Grafo SVG interativo limitado a 50 nós visíveis; filtros/busca permitem ver outras memórias. Exportação manual por seletor de diretório cria pasta nova com NEXO.md e uma nota .md por memória, links wiki compatíveis com Obsidian. Não altera vaults existentes. O grafo não é um motor de IA nem um clone integral do Obsidian. Os comandos locais incluem `Lembra que gosto de rock`, `Abre minhas memórias` e `O que você sabe sobre música?`.
+- A memória continua local, não criptografada; não armazene senhas. Arquivos de backup podem conter registros anteriores após uma exclusão. A exportação Markdown também contém os dados cadastrados, compartilhe somente se desejar. Não há aprendizado automático ou IA ativa.
+
+## Validação desta atualização
+
+Testes Node no Linux, incluindo regressões, migração, busca, edição, exportação, relações e presença: consulte TESTES-0.5.0.txt. Os testes exclusivos do Windows permanecem ativos e são executados pelo GitHub Actions. Teste de interface Chromium com IPC e respostas de rede simuladas, scripts carregados pelo harness e tempo acelerado: memória CRUD e busca, grafo, 13 expressões (inspeção visual), clima progressivo e continuação com HTTP 503 até Spotify. A navegação local foi bloqueada no ambiente; CSP nativa, instalador, APIs reais, consumo de CPU/RAM e integração Windows não foram verificados. Não publicar a versão como estável antes de validar em Windows.
+
+## Recursos preservados da versão 0.4.0
+
 - Spotify: controles nativos exclusivos do Spotify, título/artista/álbum, capa JPEG/PNG se fornecida pela sessão Windows, duração e posição quando publicadas. Nenhum dado é inventado se indisponível. Progresso extrapolado apenas durante reprodução. Volume e mudo via Core Audio do dispositivo padrão (não apenas Spotify). Pesquisa abre resultados, não inicia faixa específica.
 - Letras: escolha manualmente um arquivo `.lrc` autorizado no disco, durante a faixa correspondente. Letras sincronizadas pelos tempos da sessão. Não busca, raspa ou distribui letras protegidas. Limite 200 KB. Letra removida ao trocar de faixa.
 - Ferramentas > Widgets: relógio, bateria, PC, clima, foco, tarefas, agenda. Personalize seleção; opção de janela desktop não focável e transparente a cliques. A janela não é um widget anexado ao papel de parede; é uma janela comum sem sempre-no-topo, de posição fixa. Dados do PC e clima dependem das fontes reais. Clima desktop inicialmente Criciúma, atualizado quando a cidade é consultada no painel durante a sessão.
@@ -26,5 +38,5 @@ Atualização cumulativa para Windows, baseada no Core 0.3.0. Não é necessári
 ## Segurança e limites
 Ações são predefinidas, parâmetros validados no main, IPC restrito, contextIsolation/sandbox, CSP, sem execução de comandos livres. Configurações de IA antigas continuam protegidas, mas o chat não chama APIs de IA. Dados Core Plus são salvos no userData, com backups/recuperação do mecanismo existente. Não compartilhe userData. Não é criptografia para notas/memórias; não grave senhas. A janela de widgets recebe só os dados necessários, não conteúdo das memórias. A atualização não inclui novas credenciais ou modelo de voz. A integração Piper permanece no código, não usada na rotina. Não há Android, NEXO Food ou integração IA ativa nesta etapa.
 
-## Validação
+## Validação original da versão 0.4.0
 `npm test`: testes automatizados Node, incluindo regressões, persistência, automações, LRC, normalização do lockfile, validação de volume e respostas simuladas de reconhecimento. Testes PowerShell são ignorados no Linux e executados no Windows CI. O teste de interface Chromium usa a interface real com ponte IPC simulada e scripts inseridos pelo harness, porque o ambiente bloqueia navegação local; não verifica CSP nativa, dispositivos, voz, capa real, conectividade meteorológica ou instalador. Não houve validação física do Windows nem medição real de CPU/RAM. Verifique o GitHub Actions e teste as funções nativas antes de considerar a versão estável.
