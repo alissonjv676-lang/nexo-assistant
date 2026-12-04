@@ -335,3 +335,101 @@ nav button.active{background:linear-gradient(120deg,#16283f,#242035);color:#e9ef
 .build-hour:not(.is-highlight):not(.now-focus):not(.rain-focus) .wx-rays,.build-hour:not(.is-highlight):not(.now-focus):not(.rain-focus) .wx-cloud,.build-hour:not(.is-highlight):not(.now-focus):not(.rain-focus) .wx-drop,.build-hour:not(.is-highlight):not(.now-focus):not(.rain-focus) .wx-bolt{animation-play-state:paused}
 
 .home-greeting{display:flex;align-items:center;gap:9px;min-width:0}.home-greeting .hero-robot{width:53px;height:45px;flex:0 0 53px}.home-greeting h1{margin:0}.home-greeting p{margin:4px 0 0}.home-greeting .hero-robot *{animation-play-state:paused}.home-greeting .hero-robot[data-mood=happy] .robot-head,.home-greeting .hero-robot[data-mood=success] .robot-head{animation-play-state:running}#view-home[hidden] .hero-robot *{animation-play-state:paused!important}.expression-grid button[aria-pressed=true]{border-color:#6a91d9;background:#1c2a40}.expression-stage strong{color:#b8cef8}
+
+/* Daily Motion 0.5.1 — persistent map, visibly staged weather and compact player. */
+.daily-location-scene .daily-locator{background:#14171c;isolation:isolate}
+.daily-location-scene .daily-locator:after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(#a7b8d00d 1px,transparent 1px),linear-gradient(90deg,#a7b8d00d 1px,transparent 1px);background-size:24px 24px;opacity:1;transition:opacity .65s ease}
+.daily-location-scene .daily-locator.weather-built:after{opacity:.3}
+.daily-location-scene .daily-locator>.daily-city-map{z-index:0;opacity:1;transition:opacity .7s ease}
+.daily-location-scene .daily-locator.weather-built>.daily-city-map{opacity:.50}
+.daily-location-scene .map-brazil{fill:#444950;stroke:#7b8390;stroke-width:.22}
+.daily-location-scene .map-neighbor{fill:#30343a;stroke:#626873;stroke-width:.18}
+.daily-location-scene .map-pin-core,.daily-location-scene .is-locked .map-pin-core{fill:#9be2ff;stroke:#d9f7ff;stroke-width:.35}
+.daily-location-scene .map-pin-ring{fill:#52b6f338;stroke:#80c5f4;stroke-width:.5}
+.daily-location-scene .locator-copy{z-index:3;max-width:76%;background:#0b0d12e8;border:1px solid #383f49;border-radius:9px;opacity:0;transform:translateY(9px);transition:opacity .48s ease,transform .48s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.daily-location-scene .show-location-copy .locator-copy{opacity:1;transform:none;pointer-events:auto}
+.daily-location-scene .weather-built .locator-copy{opacity:0;transform:translateY(6px);pointer-events:none}
+.daily-location-scene .locator-scan{z-index:2}
+.daily-location-scene .locator-sweep{display:none;inset:0 auto 0 0;width:34%;height:100%;opacity:0;transform:translateX(-110%);background:linear-gradient(90deg,transparent,#36a9ff0d 30%,#5dcaff86 52%,#77caff18 64%,transparent);pointer-events:none}
+.daily-location-scene .is-scanning .locator-sweep{display:block;animation:nexo-map-sweep 2.8s linear both;animation-iteration-count:1}
+@keyframes nexo-map-sweep{0%{transform:translateX(-110%);opacity:0}10%,85%{opacity:1}100%{transform:translateX(310%);opacity:0}}
+.daily-location-scene .weather-built .locator-cross{opacity:0}
+.daily-weather-main.build-weather{z-index:4;padding:12px 11px 8px;gap:8px;background:linear-gradient(180deg,#05060825,#07090db8 75%,#06070ce0);animation:nexo-weather-overlay .7s ease both}
+@keyframes nexo-weather-overlay{from{opacity:0}to{opacity:1}}
+.build-weather .daily-weather-top{opacity:0;transform:translateY(8px) scale(.985);filter:blur(2px);transition:opacity .58s ease,transform .58s cubic-bezier(.16,1,.3,1),filter .55s ease;min-height:64px}
+.build-weather .daily-weather-top.built{opacity:1;transform:none;filter:none}
+.build-weather .daily-weather-place{padding-right:78px;max-width:59%;padding-top:3px}
+.build-weather .build-hours{gap:6px;min-height:93px;grid-template-columns:repeat(var(--hour-count,5),minmax(0,1fr));padding:3px 0 2px;overflow:visible}
+.build-weather .build-hour{height:91px;min-height:91px;gap:3px;padding:5px 3px;background:linear-gradient(160deg,#292d34e8,#181c23e8);border:1px solid #383e47;border-radius:9px;animation:nexo-card-arrive .64s cubic-bezier(.18,.86,.25,1) both;transition:background-color .3s,border-color .3s,box-shadow .3s;overflow:hidden}
+@keyframes nexo-card-arrive{0%{opacity:0;transform:translateY(13px) scale(.94);filter:blur(2px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1);filter:none}}
+.build-weather .build-hour .daily-hour-icon{height:25px;width:25px}
+.build-weather .build-hour.is-reading{background:linear-gradient(155deg,#263951,#212a3b);border-color:#82afe9;box-shadow:0 0 11px #3c83ce38,inset 0 0 0 1px #b1d2ff20}
+.build-weather .build-hour.now-focus{background:linear-gradient(155deg,#294766,#242e49);border-color:#acd0ff;box-shadow:0 0 13px #5d97e24a}
+.build-weather .build-hour.rain-focus{background:linear-gradient(155deg,#174359,#152735);border-color:#80ccf5;box-shadow:0 0 13px #49b3ec48}
+.build-weather .build-hour.is-reading:after{content:'';display:block;position:absolute;bottom:2px;left:9%;width:82%;height:2px;border-radius:2px;background:#b7d7ff;transform-origin:left center;animation:nexo-focus-line var(--cue-ms,1800ms) linear both}
+.build-weather .build-hour.rain-focus:after{background:#7bd2fd}
+@keyframes nexo-focus-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.build-weather .daily-weather-caption{font-size:11px;color:#dce9ff;min-height:15px}
+.build-weather .daily-weather-foot{margin-top:auto;gap:5px 8px;flex-wrap:wrap}
+.weather-rain-summary.rain-emphasis{color:#92ddff;text-decoration-color:#92ddff}
+/* Playback indicator uses the media session state, not microphone/audio capture. */
+.playback-eq{display:inline-flex;gap:3px;align-items:center;justify-content:center;height:22px;min-width:28px;color:#edf3ff;flex:none}
+.playback-eq i{display:block;width:3px;height:17px;background:currentColor;border-radius:3px;transform:scaleY(.24);transform-origin:center;opacity:.42}
+.playback-eq[data-playback=playing] i{opacity:1;animation:nexo-eq-bounce .85s ease-in-out infinite alternate}
+.playback-eq[data-playback=playing] i:nth-child(2){animation-duration:.61s;animation-delay:-.21s}
+.playback-eq[data-playback=playing] i:nth-child(3){animation-duration:.96s;animation-delay:-.42s}
+.playback-eq[data-playback=playing] i:nth-child(4){animation-duration:.72s;animation-delay:-.13s}
+.playback-eq[data-playback=playing] i:nth-child(5){animation-duration:.56s;animation-delay:-.34s}
+.playback-eq[data-playback=paused] i{opacity:.6;transform:scaleY(.30)}
+@keyframes nexo-eq-bounce{0%,100%{transform:scaleY(.30)}45%{transform:scaleY(1)}73%{transform:scaleY(.58)}}
+#daily-panel[data-scene=music]{background:radial-gradient(ellipse at 38% 130%,#25548b 0%,#14283f 23%,transparent 55%),radial-gradient(ellipse at 100% 120%,#33265b 0%,transparent 42%),#050608;padding:8px 10px}
+.daily-player-scene.island-player{padding:1px 11px 3px;gap:9px;justify-content:flex-start;min-width:0;overflow:hidden}
+.island-player-head{display:flex;align-items:center;gap:7px;min-height:25px;flex:none;padding-right:78px;white-space:nowrap;font-size:11px;color:#b9c2d1}
+.island-player-dot{width:12px;height:12px;flex:none;border:2px solid #53606e;border-radius:100%}
+.island-player[data-playback=playing] .island-player-dot{border-color:#71c8ab}
+.island-player-clock{color:#f3f7ff;font-size:12px;font-variant-numeric:tabular-nums}
+.island-player-eq{margin-left:auto}
+.island-player-track{display:flex;align-items:center;gap:13px;min-width:0;flex:none}
+.island-player-cover{width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;background:linear-gradient(155deg,#1b2839,#111621 65%,#293358);border:1px solid #414b5f;border-radius:12px;overflow:hidden;color:#b5cdfb;font-size:30px}
+.island-player-copy{display:grid;gap:4px;min-width:0;flex:1}
+.island-player-title,.island-player-artist,.island-player-album{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.island-player-title{font-size:17px;color:#f6f8fc;line-height:1.2;letter-spacing:-.025em}
+.island-player-artist{font-size:12px;color:#d1d8e4}
+.island-player-album{font-size:10px;color:#9caabb}
+.island-player-timeline{display:flex;align-items:center;gap:10px;min-width:0;flex:none}
+.player-time{color:#edf3ff;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.island-player-progress{flex:1;height:5px;background:#66778c55;overflow:hidden;border-radius:6px;min-width:20px}
+.island-player-progress i{display:block;width:100%;height:100%;background:#f1f5ff;border-radius:6px;transform:scaleX(0);transform-origin:left center;transition:transform .3s linear}
+.island-player-actions,.island-player-controls,.island-player-tools{display:flex;align-items:center;gap:7px;flex:none}
+.island-player-actions{justify-content:space-between}
+.island-player-controls{gap:9px}
+.island-player-button{width:32px;height:29px;display:grid;place-items:center;background:transparent;border:0;color:#f3f6ff;border-radius:8px;font-size:15px;line-height:1}
+.island-player-button.primary{width:38px;background:#f1f5ff;color:#0e1420;border-radius:20px}
+.island-player-button:hover:not(:disabled),.island-player-tool:hover:not(:disabled){background:#ffffff1c;color:white}
+.island-player-button.primary:hover:not(:disabled){background:#dce9fc;color:#0e1420}
+.island-player-button:disabled,.island-player-tool:disabled{opacity:.32;cursor:default}
+.island-player-tool{border:1px solid #4a586b66;background:#111b2c88;color:#dce8ff;border-radius:8px;padding:5px 8px;font-size:11px;white-space:nowrap}
+.island-player-bottom{display:flex;justify-content:space-between;gap:7px;min-height:12px;flex:none;color:#b4c2d5;font-size:10px;line-height:1.2}
+.island-player-info{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:68%}
+.music-card.music-display{background:radial-gradient(ellipse at 30% 120%,#1b3c66 0%,transparent 55%),radial-gradient(ellipse at 95% 115%,#302346 0%,transparent 40%),#08090b;border-color:#282f38;gap:10px}
+.music-display .music-top-right{display:flex;align-items:center;gap:12px}
+.music-display .music-service{color:#edf2fb}
+.music-display .music-timeline{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.music-display .music-timeline #music-times{grid-column:1/-1;text-align:center;color:#a9b4c5;font-size:10px}
+.music-display .music-timeline #music-times:empty{display:none}
+.music-display .music-timeline progress{width:100%;height:6px;accent-color:#eef4ff}
+.music-display .music-state{color:#c5d5e9;border-color:#ffffff10}
+.music-display .music-transport button{background:#ffffff0a;border-color:#ffffff18;color:#e7edf9}
+.music-display .music-transport button[data-media=play],.music-display .music-transport button[data-media=pause]{width:50px;height:50px;background:#eef4ff;border:0;color:#111926}
+#shell.suspended .playback-eq i{animation-play-state:paused!important}
+@media(max-width:420px){.build-weather .daily-weather-place{padding-right:58px}.island-player-head{gap:5px;padding-right:64px}.island-player-track{gap:10px}.island-player-cover{width:58px;height:58px;flex-basis:58px}.island-player-title{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.daily-location-scene .locator-copy,.daily-location-scene .daily-city-map,.daily-location-scene .daily-locator:after,.build-weather .daily-weather-top,.build-weather .build-hour,.daily-weather-main.build-weather,.build-weather .build-hour.is-reading:after,.playback-eq i,.island-player-progress i{animation:none!important;transition:none!important}.build-weather .daily-weather-top{filter:none}.build-weather .build-hour{filter:none}.playback-eq[data-playback=playing] i{transform:scaleY(.8)}.build-weather .build-hour.is-reading:after{transform:none}}
+/* The narrow top island also shows playback activity without widening. */
+#island-equalizer{min-width:19px;height:17px;gap:2px;color:#c2d8fc}
+#island-equalizer i{width:2px;height:13px}
+#shell.corner-pet #island-equalizer,#shell.expanded #island-equalizer{display:none!important}
+
+/* NEXO Voice local controls: one lightweight pulse, stopped on concealment. */
+.composer .voice-command{flex:0 0 36px;width:36px;height:36px;align-self:center;border:1px solid #303b4f;background:#161c27;color:#b4c8ed;border-radius:11px;box-shadow:none;display:grid;place-items:center;padding:0;margin-right:3px}.composer .voice-command:hover{border-color:#648de8;background:#1b2639}.composer .voice-command.listening{color:#e5f3ff;border-color:#5088db;background:#203b5e;animation:voiceCommandPulse 1.3s ease-in-out infinite}.voice-command-status{margin:3px 0 6px;font-size:11px;line-height:1.4;color:#a9c6ed;overflow-wrap:anywhere}.voice-command-status[hidden]{display:none}.voice-settings .core-check{display:flex;gap:8px;align-items:center;margin:10px 0}.voice-settings kbd{color:#c4d3f5}.suspended .voice-command{animation-play-state:paused!important}@keyframes voiceCommandPulse{50%{box-shadow:0 0 0 3px #285ed533}}@media(prefers-reduced-motion:reduce){.composer .voice-command.listening{animation:none}}
+
+#view-home .composer-hint:has(+ .voice-command-status:not([hidden])){display:none}.voice-command-status{margin:-5px 0 0;font-size:10px;line-height:1.35}.voice-settings .core-check{justify-content:flex-start;min-height:22px}.voice-settings #voice-reply-enabled{width:14px;height:14px;min-width:14px;flex:0 0 14px;margin:0;accent-color:#789ff2}.composer .voice-command{min-width:36px}
