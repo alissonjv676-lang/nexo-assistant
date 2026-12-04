@@ -238,7 +238,13 @@ nav button.active{background:linear-gradient(120deg,#16283f,#242035);color:#e9ef
 .music-display .music-transport button[data-media=play],.music-display .music-transport button[data-media=pause]{width:50px;height:50px;background:#eef4ff;border:0;color:#111926}
 #shell.suspended .playback-eq i{animation-play-state:paused!important}
 @media(max-width:420px){.island-player-head{gap:5px;padding-right:64px}.island-player-track{gap:10px}.island-player-cover{width:58px;height:58px;flex-basis:58px}.island-player-title{font-size:15px}}
-@media(prefers-reduced-motion:reduce){.playback-eq i,.island-player-progress i{animation:none!important;transition:none!important}.playback-eq[data-playback=playing] i{transform:scaleY(.8)}}
+/* Explicit NEXO preference: the playback indicator may animate even with Windows reduced motion.
+   All other reduced-motion rules remain intact. */
+@media(prefers-reduced-motion:reduce){.island-player-progress i{animation:none!important;transition:none!important}}
+#shell[data-eq-motion=off] .playback-eq i{animation:none!important;transform:scaleY(.24)}
+#shell[data-eq-motion=off] .playback-eq[data-playback=playing] i{transform:scaleY(.55)}
+#shell[data-eq-motion=off] .playback-eq[data-playback=playing] i:nth-child(2n){transform:scaleY(.85)}
+#shell[data-eq-motion=off] .playback-eq[data-playback=playing] i:nth-child(3){transform:scaleY(1)}
 /* The narrow top island also shows playback activity without widening. */
 #island-equalizer{min-width:19px;height:17px;gap:2px;color:#c2d8fc}
 #island-equalizer i{width:2px;height:13px}
