@@ -1,13 +1,23 @@
-# NEXO Local Voice 0.6.0
+# NEXO Unified 0.6.1
 
-Atualização cumulativa para Windows sobre a versão publicada 0.5.0, incluindo integralmente o patch Daily Motion 0.5.1. Modo local, sem novas dependências npm.
+Código-fonte cumulativo para Windows. Mesclagem da série NEXO 0.4.0–0.6.0 com o patch da rotina diária do Claude (arquivo nexo-v0.5.0-atualizacao.zip). Não é necessário instalar versões intermediárias. A IA generativa e a narração da rotina continuam desativadas. Sem novas dependências npm.
 
-## Instalação 0.6.0
+## Instalação
 
-1. Faça backup do repositório (Code > Download ZIP).
-2. Extraia este pacote e envie os arquivos para a raiz do GitHub, substituindo os homônimos. Não apague os demais arquivos. A 0.5.1 não precisa ser instalada separadamente.
-3. Preserve `.github/workflows/windows.yml`, `package-lock.json`, `sync-lock.js` e `media.test.js` do GitHub. O workflow existente sincroniza os campos de versão e verifica as dependências antes de `npm ci`.
-4. Commit: `Release NEXO Local Voice v0.6.0`. Valide a compilação em Actions antes de instalar o artefato `NEXO-Windows-x64`. Feche o NEXO antigo; appId e arquivos de dados foram preservados.
+1. Faça backup do repositório (Code > Download ZIP). Se houver modificações locais do Claude Code que não foram enviadas, compare antes de substituir.
+2. Extraia este pacote. Envie todos os arquivos da raiz, incluindo package.json e package-lock.json, substituindo homônimos. O diretório .github contém o workflow anterior inalterado: não precisa substituí-lo se o mesmo já estiver no GitHub. Se o navegador não enviar .gitignore, edite-o manualmente com o conteúdo do pacote.
+3. Apague do repositório o ZIP antigo `nexo-v0.2.1-daily-flow-atualizacao.zip`, se ainda existir. Não envie este ZIP inteiro ao GitHub.
+4. Commit: `Release NEXO Unified v0.6.1`. Abra Actions > Build Windows. O workflow continua validando dependências e executando npm ci, npm test e npm run build. O lockfile já está sincronizado em 0.6.1.
+5. Se o build ficar verde, baixe NEXO-Windows-x64. Feche o aplicativo anterior, instale NEXO Setup 0.6.1.exe. O appId local.nexo.assistant e os esquemas de dados foram mantidos. Faça backup de dados locais antes da instalação; não compartilhe userData.
+
+## Rotina diária mesclada
+
+- Nova arquitetura do Claude: janela Electron fixa no tamanho máximo da rotina, ilha interna animada em CSS, camadas persistentes, relógio pausável e cancelável, arquivos daily-flow.js, daily-stage.js e daily.css. IPC daily:hit valida booleano, apenas durante a rotina. O clique é restaurado ao sair, preservando a política dos cantos discretos.
+- Nossa identidade visual preta, ciano, azul e violeta, avatar SVG, 13 expressões, memória local, widgets, tarefas, agenda e voz da 0.6.0 foram preservados. O CSS específico da antiga rotina foi removido; o CSS do painel, equalizador e demais componentes foi mantido.
+- Localização esquemática antes do clima; mapa permanece no DOM; os cinco cards são inseridos individualmente (não um carrossel); animação de entrada, destaque horário por horário, maior chance de chuva e cabeçalho fixo. Dados reais de Open-Meteo e MET Norway quando disponíveis; nenhum dado inventado se a consulta falhar. O escaneamento é ilustrativo, não radar ou GPS.
+- Ritmos rápida (0,8x da duração), natural e relaxada (1,35x da duração). No modo natural, um fluxo completo com cinco horas, quatro tarefas, duas notícias e pico de chuva dura aproximadamente 45–55 segundos, além de eventuais esperas de rede. Prazos de consulta são independentes do ritmo visual. A pausa também bloqueia a progressão de respostas de rede recebidas durante a pausa.
+- Player da 0.5.1 mantido: capa quando fornecida pelo Windows, faixa/artista, tempos reais quando disponíveis, controle local e equalizador ligado ao estado de reprodução. Sem letras na ilha. Não usa captação de áudio para animar as barras. O DOM do player não é reconstruído a cada consulta.
+- A fase musical permanece até fechar a rotina. A narração da rotina continua desligada para garantir independência da voz.
 
 ## Voz local: o que mudou
 
@@ -17,45 +27,6 @@ Atualização cumulativa para Windows sobre a versão publicada 0.5.0, incluindo
 - Em Configurações > Voz local do NEXO, ative opcionalmente as respostas faladas ou use Testar voz local. O teste identifica o motor efetivamente utilizado. O Piper Dii é preferido quando já estiver instalado; fallback para a voz em português do Windows, com preferência feminina, não garantida se não houver voz feminina. Nenhuma chave de API é usada. Respostas faladas são opcionais e limitadas; notas, tarefas e memórias não são lidas em voz alta automaticamente. A narração do Daily permanece desativada.
 - O reconhecimento exige um reconhecedor pt-BR compatível com System.Speech instalado no Windows, além de permissão de microfone para aplicativos desktop. O pacote de idioma do Windows por si só pode não fornecer esse reconhecedor. Se ausente, o NEXO informa explicitamente, e todos os comandos continuam disponíveis por texto. Vosk/Whisper e ativação por palavra-chave não estão incluídos.
 - Piper é opcional, não vem no ZIP. O código existente procura `%LOCALAPPDATA%/NEXO-Voice/venv/Scripts/python.exe`, `%LOCALAPPDATA%/NEXO-Voice/dii_pt-BR.onnx` e `%LOCALAPPDATA%/NEXO-Voice/dii_pt-BR.onnx.json`. É preciso que o ambiente Python tenha `piper-tts` compatível, e que os arquivos do modelo Dii provenham de uma fonte confiável e sejam autorizados para o uso desejado. Confira a licença do modelo. Não execute instaladores desconhecidos. O indicador de arquivos encontrados não confirma execução: use Testar voz local.
-
-## Validação 0.6.0
-
-Node 22/Linux: 161 testes, 158 aprovados, 0 falhas e 3 ignorados por exigir Windows. O conjunto foi executado numa reconstrução cumulativa dos pacotes anteriores; o teste media.test.js local equivalente usa stdin para a validação PowerShell. O arquivo media.test.js já corrigido no GitHub não faz parte deste patch. Teste Chromium por harness em memória, usando a interface e scripts reais com IPC simulado: nenhuma escuta na inicialização, botão e atalho simulado, roteamento Spotify, revisão de escrita/baixa confiança, cancelamento e resultado tardio, reconhecedor ausente, resposta falada simulada e interrupção ao ocultar. A navegação direta foi bloqueada; o harness não verifica CSP nativa, captura real de áudio, voz instalada, dispositivos, registro real de atalho ou instalador Electron. Não foi medido consumo de CPU/RAM.
-
----
-
-## Histórico 0.5.1 — Daily Motion
-
-
-## Instalação histórica 0.5.1 (não executar separadamente)
-
-1. Faça backup do repositório atual (Code > Download ZIP).
-2. Extraia o patch 0.5.1 e envie seus arquivos diretamente para a raiz do GitHub, substituindo os homônimos. Não exclua outros arquivos.
-3. Preserve `.github/workflows/windows.yml`, `sync-lock.js`, `package-lock.json` e `media.test.js`. O workflow atual sincroniza a versão do lockfile antes de `npm ci`. Para build local, execute `node sync-lock.js` antes de `npm ci`.
-4. Commit: `Release NEXO Daily Motion v0.5.1`. Aguarde os testes e o build no GitHub Actions; baixe NEXO-Windows-x64, feche o aplicativo antigo e execute o instalador. O appId e os dados locais não mudaram.
-
-## Novidades 0.5.1
-
-- Localização: mapa sozinho, zoom vetorial, feixe de varredura azul, identificação progressiva da cidade e confirmação. O mapa permanece montado enquanto o clima entra. Não é GPS nem radar real.
-- Clima: cabeçalho fixo; cinco cards (quando fornecidos pela fonte) construídos um por um, com entrada de 640 ms e intervalo de 740 ms no ritmo Natural; foco sequencial, barra de leitura animada e destaque da chuva. Localização e clima compartilham dimensões de 560 × 260, limitadas à área de trabalho. As preferências de velocidade continuam preservadas. Falhas de clima não interrompem a apresentação. A opção de acessibilidade do Windows para reduzir movimento é respeitada.
-- Player: ilha musical de 440 × 214, capa real quando fornecida pelo Windows, faixa/artista, progresso, tempo restante, data/hora, controles locais e equalizador decorativo animado apenas enquanto a sessão Spotify informa Playing. O equalizador não mede áudio e não acessa microfone. Estado consultado aproximadamente a cada 10 segundos na ilha e na aba de música, ou 20 segundos na barra compacta; comandos locais atualizam após retorno do Windows. Atrasos da consulta e do sistema podem afetar a atualização. Não há painel de letras nesta versão (a leitura LRC legada permanece no código nativo, sem interface).
-- Animações CSS leves, um player DOM persistente por visita, sem dependências novas. A IA e a narração do Daily continuam desligadas; memória e avatar permanecem.
-
-## Validação 0.5.1
-
-Node 22/Linux: 151 testes, 148 aprovados, zero falhas, 3 ignorados por exigir Windows. Chromium: interface real carregada em harness com IPC, clima, notícias e Spotify simulados, relógio acelerado. Verificados mapa persistente, entrada de 0 a 5 cards, foco, temperatura fixa, destaque da chuva, player, pausa/retomada, perda da sessão, aba de música e continuidade após HTTP 503. Navegação direta bloqueada pelo ambiente; CSP nativa, instalador, APIs reais e dispositivos Windows ainda precisam ser verificados. Não se mediu consumo de CPU/RAM.
-
-## Novidades 0.5.0
-
-- Identidade preta predominante, detalhes em azul/ciano/violeta; personagem vetorial original, sem imagens pesadas. 13 expressões, olhar global, reação de curiosidade à aproximação, alegria ao voltar ao desktop, expressões contextuais e animações suspensas quando oculto. Painel de início com atalhos para a rotina e memória. Mantida a estrutura de navegação existente, não é uma reprodução pixel a pixel do mockup.
-- Daily: velocidade Natural por padrão, Mais rápida e Relaxada em Configurações. Preparação 2,7 s, relógio 5 s, mapa com varredura 3 s + confirmação 1,1 s; cada card climático aparece em 0,6 s, destaque por 1,8 s, chance de chuva por 3 s. Tempos multiplicados pelo fator de velocidade (0,8/1/1,35). A transição usa uma ilha nativa única e crossfade de conteúdo; mapa preservado entre localização e clima. Nenhuma dependência da voz. Previsão atual fixa no cabeçalho. Tarefas aparecem progressivamente. O tempo total varia conforme as notícias, tarefas, clima e conexão; cerca de 50–60 s até Spotify no ritmo Natural com dados completos.
-- Presença: deduplicação das amostras de janela ativa, notificação de mudanças relevantes ao processo principal, polling de segurança a cada 200 ms, menor frequência de chamadas redundantes e cursor consultado na política de presença somente no modo Discreto. O auxiliar nativo ainda usa amostragem a cada 140 ms, com heartbeat. Não implementa SetWinEventHook. A janela não fecha ao perder o foco para o seletor de arquivos do NEXO. Redimensionamento da rotina em até cerca de 30 atualizações/s, com deduplicação. Os ganhos reais precisam ser medidos no Windows.
-- Memória: migração dos registros anteriores preservando IDs, títulos e valores; categorias, tags, pesquisa sem acentos, edição, exclusão confirmada e relações explícitas. Grafo SVG interativo limitado a 50 nós visíveis; filtros/busca permitem ver outras memórias. Exportação manual por seletor de diretório cria pasta nova com NEXO.md e uma nota .md por memória, links wiki compatíveis com Obsidian. Não altera vaults existentes. O grafo não é um motor de IA nem um clone integral do Obsidian. Os comandos locais incluem `Lembra que gosto de rock`, `Abre minhas memórias` e `O que você sabe sobre música?`.
-- A memória continua local, não criptografada; não armazene senhas. Arquivos de backup podem conter registros anteriores após uma exclusão. A exportação Markdown também contém os dados cadastrados, compartilhe somente se desejar. Não há aprendizado automático ou IA ativa.
-
-## Validação desta atualização
-
-Testes Node no Linux, incluindo regressões, migração, busca, edição, exportação, relações e presença: consulte TESTES-0.5.0.txt. Os testes exclusivos do Windows permanecem ativos e são executados pelo GitHub Actions. Teste de interface Chromium com IPC e respostas de rede simuladas, scripts carregados pelo harness e tempo acelerado: memória CRUD e busca, grafo, 13 expressões (inspeção visual), clima progressivo e continuação com HTTP 503 até Spotify. A navegação local foi bloqueada no ambiente; CSP nativa, instalador, APIs reais, consumo de CPU/RAM e integração Windows não foram verificados. Não publicar a versão como estável antes de validar em Windows.
 
 ## Recursos preservados da versão 0.4.0
 
@@ -74,5 +45,9 @@ Testes Node no Linux, incluindo regressões, migração, busca, edição, export
 ## Segurança e limites
 Ações são predefinidas, parâmetros validados no main, IPC restrito, contextIsolation/sandbox, CSP, sem execução de comandos livres. Configurações de IA antigas continuam protegidas, mas o chat não chama APIs de IA. Dados Core Plus são salvos no userData, com backups/recuperação do mecanismo existente. Não compartilhe userData. Não é criptografia para notas/memórias; não grave senhas. A janela de widgets recebe só os dados necessários, não conteúdo das memórias. A atualização não inclui novas credenciais ou modelo de voz. A integração Piper permanece opcional para respostas locais; não é usada na rotina. Não há Android, NEXO Food ou integração IA ativa nesta etapa.
 
-## Validação original da versão 0.4.0
-`npm test`: testes automatizados Node, incluindo regressões, persistência, automações, LRC, normalização do lockfile, validação de volume e respostas simuladas de reconhecimento. Testes PowerShell são ignorados no Linux e executados no Windows CI. O teste de interface Chromium usa a interface real com ponte IPC simulada e scripts inseridos pelo harness, porque o ambiente bloqueia navegação local; não verifica CSP nativa, dispositivos, voz, capa real, conectividade meteorológica ou instalador. Não houve validação física do Windows nem medição real de CPU/RAM. Verifique o GitHub Actions e teste as funções nativas antes de considerar a versão estável.
+## Validação desta mesclagem
+
+- Node 22/Linux: 180 testes, 177 aprovados, zero falhas, três ignorados por exigir Windows. Inclui os testes novos do Claude de fluxo, stage e empacotamento, e os testes da 0.6.0. A versão do lockfile coincide com package.json.
+- Chromium com IPC simulado, interface HTML/CSS/JS real carregada em memória (a navegação direta foi bloqueada). Testados painel, acesso a memória, configurações de voz, sequência do relógio ao Spotify, permanência do mesmo mapa, 0–5 cards progressivos, temperatura fixa, foco sequencial, pausa e retomada, equalizador reproduzindo/pausado sem remontagem, continuidade em HTTP 503 e fechamento com Esc. Console sem erros de JS. Não houve verificação do CSP no Electron.
+- Não executado npm ci, Electron nativo, build NSIS ou testes Windows neste ambiente. Ainda pendentes: clique transparente nativo e DPI/monitores múltiplos, microfone e voz real, Spotify, APIs meteorológicas reais, desempenho CPU/RAM e fidelidade final das transições no Windows. Não há garantia de funcionamento dessas integrações até testar o instalador.
+- Base reconstruída dos pacotes disponíveis (0.4.0, 0.5.0, 0.6.0), teste media.test.js corrigido e patch Claude anexado, não um clone do HEAD mais recente. Nenhum commit foi publicado.

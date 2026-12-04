@@ -43,7 +43,7 @@ function applyPresence(state){
   $('shell').classList.toggle('suspended',!presenceVisible);if(!presenceVisible){autoMood='idle';autoPlay='none';paintMood();}
   if(!wasVisible&&presenceVisible&&!expanded&&!busy)mood('happy',1200);if(dailyMode&&!wasDaily&&!busy)mood('happy',1600);
   if(expanded&&!dailyMode&&(!wasExpanded||wasDaily)){if(!busy)mood('happy',1600);refreshNotes();refreshTasks();tick();if(view==='home')$('input').focus();if(view==='music')refreshMusic();}
-  if((!expanded||dailyMode||!presenceVisible)&&voiceListening)cancelVoiceCommand();if(window.NexoDaily)window.NexoDaily.onPresence(dailyMode);
+  if((!expanded||dailyMode||!presenceVisible)&&voiceListening)cancelVoiceCommand();if(window.NexoDaily)window.NexoDaily.onPresence(dailyMode&&presenceVisible);
 }
 async function toggle(){if(changing)return;changing=true;try{applyPresence(await window.nexo.expand(!expanded));}catch{mood('error');}finally{changing=false;}}
 $('presence-mode').addEventListener('change',describePresence);

@@ -3,28 +3,26 @@ const path=require('node:path');const os=require('node:os');const {MODELS,validM
 const {createDailyService}=require('./daily');
 const {createForegroundMonitor}=require('./foreground');
 const foregroundMonitor=createForegroundMonitor({convert:b=>screen.screenToDipRect(null,b),onChange:()=>presence?.tick()});
-const {dailyBounds,interpolateBounds,validScene}=require('./daily-layout');
+const {validScene}=require('./daily-layout');const {stageBounds,createStageControl}=require('./daily-stage');
 const {createDailyVoice,piperPaths}=require('./daily-voice');
 const {createCore,parseLrc}=require('./core-plus');const {markdownFiles}=require('./memory');const {createWindowsTools}=require('./windows-tools');const nativeTools=createWindowsTools();let widgetWin=null,coreTimer=null,coreBusy=false,dictationBusy=false,dictationShortcut='',voiceShortcut='',voiceCapture=false;
 const notifyLocal=label=>{if(Notification.isSupported())new Notification({title:'NEXO',body:String(label).slice(0,180)}).show();};
 const dailyVoice=createDailyVoice();const assistantVoice=createDailyVoice();
-let currentDailyScene='';
 const daily=createDailyService({openExternal:url=>shell.openExternal(url),backupEnabled:true});
 const media=createMediaController({openExternal:url=>shell.openExternal(url)});
 let win,presence,modalDepth=0;let storeQueue=Promise.resolve();
 const sites=Object.freeze({'google ads':'https://ads.google.com/','google analytics':'https://analytics.google.com/','youtube':'https://www.youtube.com/','chatgpt':'https://chatgpt.com/','claude':'https://claude.ai/','spotify':'https://open.spotify.com/','google':'https://www.google.com/','github':'https://github.com/'});
-let dailyResizeTimer=null,dailyResizeResolve=null;
-function cancelDailyResize(){if(dailyResizeTimer!==null)clearInterval(dailyResizeTimer);dailyResizeTimer=null;const resolve=dailyResizeResolve;dailyResizeResolve=null;if(resolve)resolve(false);}
-function resize(expanded,presentation='panel'){cancelDailyResize();const {x,y,width,height}=screen.getDisplayMatching(win.getBounds()).workArea;const full=expanded&&presentation!=='daily';if(!full){win.setBounds(compactBounds({x,y,width,height}));return;}const w=Math.min(width-12,960),h=Math.min(height-8,680);win.setBounds({x:Math.round(x+(width-w)/2),y,width:w,height:h});}
+function resize(expanded,presentation='panel'){try{win.setIgnoreMouseEvents(false);}catch{}const area=screen.getDisplayMatching(win.getBounds()).workArea;const {x,y,width,height}=area;if(expanded&&presentation==='daily'){win.setBounds(stageBounds(area));return;}if(!expanded){win.setBounds(compactBounds(area));return;}const w=Math.min(width-12,960),h=Math.min(height-8,680);win.setBounds({x:Math.round(x+(width-w)/2),y,width:w,height:h});}
 const dailyActive=()=>!!presence&&!!win&&!win.isDestroyed()&&presence.snapshot().expanded&&presence.snapshot().presentation==='daily'&&win.isVisible();
-function animateDaily(scene,reducedMotion){if(!validScene(scene)||typeof reducedMotion!=='boolean')throw Error('Etapa inválida.');if(!dailyActive())return false;currentDailyScene=scene;cancelDailyResize();const from=win.getBounds(),target=dailyBounds(screen.getDisplayMatching(from).workArea,scene);if(Object.keys(target).every(k=>target[k]===from[k]))return true;if(reducedMotion){win.setBounds(target);return true;}return new Promise(resolve=>{dailyResizeResolve=resolve;const start=Date.now();let last=from;dailyResizeTimer=setInterval(()=>{if(!dailyActive()){cancelDailyResize();return;}const t=Math.min(1,(Date.now()-start)/560);try{const next=interpolateBounds(from,target,t);if(Object.keys(next).some(k=>next[k]!==last[k])){win.setBounds(next);last=next;}}catch{cancelDailyResize();return;}if(t>=1){clearInterval(dailyResizeTimer);dailyResizeTimer=null;dailyResizeResolve=null;resolve(true);}},33);});}
+const stage=createStageControl({isActive:dailyActive,setIgnoreMouse:ignore=>win.setIgnoreMouseEvents(ignore,{forward:true}),validScene});
+let wasDailyActive=false;
 async function create(){
   session.defaultSession.setPermissionRequestHandler((_wc,_permission,cb)=>cb(false));session.defaultSession.setPermissionCheckHandler(()=>false);
   let initialMode='smart';try{initialMode=(await serial(()=>read('presence'))).mode;}catch{}
   win=new BrowserWindow({width:290,height:40,show:false,frame:false,transparent:true,resizable:false,alwaysOnTop:true,backgroundColor:'#00000000',webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:true}});
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
   resize(false);
-  presence=createDesktopPresence({win,screen,powerMonitor,globalShortcut,Tray,Menu,nativeImage,app,resize,initialMode,foreground:()=>foregroundMonitor.sample(),foregroundUnavailable:()=>foregroundMonitor.unavailable(),keepOpen:()=>modalDepth>0,saveMode:mode=>serial(()=>write('presence',{mode})),onState:state=>{if(!state.expanded||state.presentation==='daily'||!state.visible){if(voiceCapture)nativeTools.stop();assistantVoice.stop();}if(!state.expanded||state.presentation!=='daily'||!state.visible){cancelDailyResize();currentDailyScene='';dailyVoice.stop();}if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('presence:state',state);}});
+  presence=createDesktopPresence({win,screen,powerMonitor,globalShortcut,Tray,Menu,nativeImage,app,resize,initialMode,foreground:()=>foregroundMonitor.sample(),foregroundUnavailable:()=>foregroundMonitor.unavailable(),keepOpen:()=>modalDepth>0,saveMode:mode=>serial(()=>write('presence',{mode})),onState:state=>{if(!state.expanded||state.presentation==='daily'||!state.visible){if(voiceCapture)nativeTools.stop();assistantVoice.stop();}const isDaily=state.expanded&&state.presentation==='daily'&&state.visible;if(!isDaily&&wasDailyActive){stage.reset();if(!['left','right'].includes(state.placement)){try{win.setIgnoreMouseEvents(false);}catch{}}dailyVoice.stop();}wasDailyActive=isDaily;if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('presence:state',state);}});
   await win.loadFile('index.html');foregroundMonitor.start();presence.start();
   const initial=await core.snapshot(); if(initial.desktopWidget)await showWidgets(true).catch(e=>console.warn('Widgets:',e.message));
   powerMonitor.on('lock-screen',()=>{nativeTools.stop();assistantVoice.stop();if(widgetWin&&!widgetWin.isDestroyed())widgetWin.hide();});powerMonitor.on('unlock-screen',()=>{if(widgetWin&&!widgetWin.isDestroyed())widgetWin.showInactive();});
@@ -51,8 +49,9 @@ handle('timer:notify',label=>{if(Notification.isSupported())new Notification({ti
 handle('pc:info',async()=>{const sample=()=>os.cpus().reduce((a,c)=>({idle:a.idle+c.times.idle,total:a.total+Object.values(c.times).reduce((x,y)=>x+y,0)}),{idle:0,total:0});const a=sample();await new Promise(r=>setTimeout(r,350));const b=sample();const total=os.totalmem();return {cpu:Math.round(100*(1-(b.idle-a.idle)/Math.max(1,b.total-a.total))),ram:Math.round(100*(1-os.freemem()/total)),totalGB:(total/1073741824).toFixed(1),platform:os.platform()};});
 handle('site:open',async name=>{if(typeof name!=='string'||!Object.hasOwn(sites,name))throw Error('Site não autorizado.');await shell.openExternal(sites[name]);});
 handle('daily:open',()=>presence.openDaily());
-handle('daily:layout',(scene,reducedMotion)=>animateDaily(scene,reducedMotion));
-handle('daily:voice',(text,mode)=>{if(!dailyActive())return {status:'cancelled'};return dailyVoice.speak(text,{mode:mode==='windows'?'windows':'local',stage:currentDailyScene});});
+handle('daily:layout',(scene,reducedMotion)=>stage.markScene(scene,reducedMotion));
+handle('daily:hit',hit=>stage.setHit(hit));
+handle('daily:voice',(text,mode)=>{if(!dailyActive())return {status:'cancelled'};return dailyVoice.speak(text,{mode:mode==='windows'?'windows':'local',stage:stage.scene});});
 handle('daily:voice-stop',()=>dailyVoice.stop());
 handle('daily:location',city=>daily.location(city));
 let widgetCity='Criciúma, Santa Catarina';handle('daily:weather',async city=>{const r=await daily.weather(city);widgetCity=r.city||city;return r;});
@@ -90,4 +89,4 @@ handle('media:lyrics',async()=>{const selected=await openLocalDialog({title:'Esc
 function widgetTrust(e){if(!widgetWin||widgetWin.isDestroyed()||e.sender!==widgetWin.webContents||e.senderFrame!==widgetWin.webContents.mainFrame)throw Error('Origem inválida.');}
 ipcMain.handle('widget:snapshot',async e=>{widgetTrust(e);const s=await core.snapshot();return widgetState(s);});ipcMain.handle('widget:battery',e=>{widgetTrust(e);return battery();});ipcMain.handle('widget:weather',e=>{widgetTrust(e);return daily.weather(widgetCity);});ipcMain.handle('widget:tasks',async e=>{widgetTrust(e);return (await serial(()=>read('tasks'))).filter(t=>!t.done).length;});ipcMain.handle('widget:pc',e=>{widgetTrust(e);const total=os.totalmem();return {ram:Math.round(100*(1-os.freemem()/total))};});
 
-if(!app.requestSingleInstanceLock()){app.quit();}else{app.on('second-instance',()=>{if(presence)presence.open();});app.whenReady().then(create).catch(e=>{console.error('Falha ao iniciar NEXO:',e.message);app.quit();});app.on('will-quit',()=>{clearInterval(coreTimer);nativeTools.stop();if(dictationShortcut)globalShortcut.unregister('Control+Alt+D');if(voiceShortcut)globalShortcut.unregister('Control+Alt+V');cancelDailyResize();dailyVoice.stop();assistantVoice.stop();foregroundMonitor.stop();presence?.dispose();});app.on('window-all-closed',()=>app.quit());}
+if(!app.requestSingleInstanceLock()){app.quit();}else{app.on('second-instance',()=>{if(presence)presence.open();});app.whenReady().then(create).catch(e=>{console.error('Falha ao iniciar NEXO:',e.message);app.quit();});app.on('will-quit',()=>{clearInterval(coreTimer);nativeTools.stop();if(dictationShortcut)globalShortcut.unregister('Control+Alt+D');if(voiceShortcut)globalShortcut.unregister('Control+Alt+V');dailyVoice.stop();assistantVoice.stop();foregroundMonitor.stop();presence?.dispose();});app.on('window-all-closed',()=>app.quit());}
